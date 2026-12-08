@@ -187,6 +187,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 .warnlist div.ok{background:var(--ok-soft);color:var(--ok)}
 .toast{position:fixed;bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:.88rem;z-index:30;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px -8px rgba(0,0,0,.35)}
 @media (min-width:768px){.toast{bottom:96px}}
+.upd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px;padding-inline-start:16px;font-size:.88rem;font-weight:600;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);max-width:calc(100vw - 24px);white-space:nowrap}
+.upd[hidden]{display:none}
+.upd .btn{min-height:36px;padding:6px 16px;border-radius:999px}
 .ro .w{display:none!important}
 .chip.gh{font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;flex-shrink:0;max-width:46vw;overflow:hidden;text-overflow:ellipsis;padding:4px 10px}
 .tree{display:grid;gap:4px;font-size:.86rem;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto}
@@ -235,6 +238,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 <button class="btn pri fab w" id="fab" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>تسجيل دفعة</button>
 <div id="modal"></div>
 <div class="toast" id="toast" hidden></div>
+<div class="upd" id="upd" role="status" hidden><span>في نسخة جديدة من التطبيق</span><button type="button" class="btn pri sm" id="updBtn">تحديث</button></div>
 
 <script>
 (function(){
@@ -433,9 +437,10 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
+const APPV='5';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
-  let t=`تقرير فحص: ${c.name}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
+  let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
   t+=`أعضاء ${arr(S.members).length} · سلف ${arr(S.loans).length} · دفعات ${arr(S.payments).length}\nالكاش ${fmt(f.cash)} · مع الأعضاء ${fmt(f.outstanding)} · آخر حفظ ${S.lastSave||'—'}\n`;
   t+=`\nفحص البيانات:\n${issues.length?issues.map(i=>(i[0]==='bad'?'✗ ':'! ')+i[1]).join('\n'):'✓ ما في مشاكل'}\n`;
   t+=`\nسجل الأخطاء (${S.log.length}):\n${S.log.length?S.log.slice(0,30).map(e=>`${e.t} | ${e.action} | ${e.code} | ${e.message}${e.extra?' | '+e.extra:''}`).join('\n'):'فاضي'}\n`;
@@ -796,7 +801,7 @@ function vSettings(v){
    <div class="btns"><button class="btn pri" data-act="backup">تنزيل نسخة احتياطية</button><label class="btn w" for="restoreFile">استرجاع من نسخة</label><input type="file" id="restoreFile" accept=".json,.xlsx,application/json" hidden></div>
    <div class="hint">ملف "Excel كامل" هو كمان نسخة احتياطية: فيه كل بيانات النظام، وبتقدر ترجّع منه مباشرة. الاسترجاع بيضيف وبيحدّث السجلات من الملف، وما بيحذف إشي موجود.</div></div></div>`;
   const iss=integrity();
-  h+=`<details class="fold" id="diag" ${S.diagOpen?"open":""}><summary><span><h2>تفاصيل تقنية</h2><span class="meta">مكان الحفظ، فحص البيانات، سجل الأخطاء</span></span>${iss.length||S.log.length?`<span class="chip warn">${iss.length+S.log.length}</span>`:""}</summary><div class="sec" style="margin-top:12px">${storeH}<div class="sechead"><h3>فحص النظام</h3><div class="btns"><button class="btn sm" data-act="copyDiag">نسخ تقرير الفحص</button>${S.log.length?'<button class="btn sm w" data-act="clearLog">مسح السجل</button>':''}</div></div>
+  h+=`<details class="fold" id="diag" ${S.diagOpen?"open":""}><summary><span><h2>تفاصيل تقنية</h2><span class="meta">مكان الحفظ، فحص البيانات، سجل الأخطاء · نسخة ${APPV}</span></span>${iss.length||S.log.length?`<span class="chip warn">${iss.length+S.log.length}</span>`:""}</summary><div class="sec" style="margin-top:12px">${storeH}<div class="sechead"><h3>فحص النظام</h3><div class="btns"><button class="btn sm" data-act="copyDiag">نسخ تقرير الفحص</button>${S.log.length?'<button class="btn sm w" data-act="clearLog">مسح السجل</button>':''}</div></div>
    <div class="panel" style="padding:14px;display:grid;gap:10px">
     <dl class="kv"><dt>التخزين</dt><dd>${S.dir?'مجلد «'+esc(S.folderName)+'»':S.local?'على هالجهاز':'أونلاين، محفوظ مع الصفحة'}${GH.cfg?' + GitHub':''}</dd><dt>حماية التخزين</dt><dd>${S.persisted?'المتصفح ما بيمسحها لحاله':'عادية'}</dd><dt>صلاحيتك</dt><dd>${S.canWrite?'تعديل (المالك)':'عرض فقط'}</dd><dt>تنزيل Excel</dt><dd>${S.dl?'متاح':'مش متاح بهالعرض'}</dd><dt>آخر حفظ ناجح</dt><dd>${S.lastSave?`<span class="num">${new Date(S.lastSave).toLocaleString('en-GB')}</span>`:'—'}</dd><dt>السجلات</dt><dd>${arr(S.members).length} عضو · ${arr(S.loans).length} سلفة · ${arr(S.payments).length} دفعة</dd></dl>
     <h3>فحص البيانات</h3>
@@ -1315,7 +1320,23 @@ S.canWrite=false;document.body.classList.add('ro');
 render();
 /* ask the browser not to clear this app's storage on its own; installed home-screen apps usually get a yes */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{S.persisted=p})}catch(_){}
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(e=>logErr('تشغيل بدون نت',e))}
+/* new version: the service worker installs it in the background, then the banner offers a one-tap reload */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  let swHad=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swHad)$('#upd').hidden=false;swHad=true});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const chk=()=>{if(navigator.onLine)reg.update().catch(()=>{})};
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+    setInterval(chk,30*60e3);
+  }).catch(e=>logErr('تشغيل بدون نت',e));
+}
+$('#updBtn').addEventListener('click',async e=>{
+  const b=e.currentTarget;b.disabled=true;b.textContent='لحظة…';
+  /* finish saving on the device, and push to GitHub if a change is waiting, before reloading */
+  try{await Promise.all([lq,wq])}catch(_){}
+  try{if(GH.cfg&&navigator.onLine&&(GH.timer||GH.run||GH.st.rev!==GH.st.synced)){clearTimeout(GH.timer);await Promise.race([ghSync(),new Promise(r=>setTimeout(r,5000))])}}catch(_){}
+  location.reload();
+});
 (async()=>{
   let db=null;
   if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){logErr('تشغيل',e);db=null}}
