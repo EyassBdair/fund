@@ -96,6 +96,10 @@ h3{font-size:.95rem;margin:0;font-weight:600}
 .hero .big{font-size:2.5rem;font-weight:700;line-height:1.05;letter-spacing:-.5px}
 .hero .cur{font-size:.95rem;font-weight:500;opacity:.8;margin-inline-start:6px}
 .hero .hs{font-size:.8rem;opacity:.8}
+.hero .sub2{display:flex;gap:10px;margin-top:10px}
+.hero .sub2>div{display:flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-size:.8rem}
+.hero .sub2 span{opacity:.85}
+.hero .sub2 b{font-size:.98rem;font-weight:700}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .flow>div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 10px 9px;display:grid;gap:3px;min-width:0}
 .flow .fi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);margin-bottom:3px}
@@ -502,7 +506,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='11';
+const APPV='12';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -554,7 +558,8 @@ function vDash(v){
   const withLoan=new Set(arr(S.loans).filter(l=>!loanCalc(l).done).map(l=>l.memberId)).size;
   const FI={in:'<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',out:'<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>',ppl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c2 .8 3.2 2.5 3.5 5.3"/>'};
   const fi=k=>`<span class="fi"><svg class="i" viewBox="0 0 24 24">${FI[k]}</svg></span>`;
-  h+=`<div class="hero"><div><div class="k">المجموع الكلي</div><div class="big">${N(f.value)}<span class="cur">دينار</span></div>${f.outstanding>0?`<div class="hs">بالصندوق ${fmt(f.cash)} · مع الأعضاء ${fmt(f.outstanding)}</div>`:''}</div>
+  h+=`<div class="hero"><div><div class="k">بالصندوق هلأ</div><div class="big">${N(f.cash)}<span class="cur">دينار</span></div>
+    <div class="sub2"><div><span>مع الأعضاء</span><b class="num">${fmt(f.outstanding)}</b></div><div><span>المجموع</span><b class="num">${fmt(f.value)}</b></div></div></div>
    <div class="flow">
     <div class="in">${fi('in')}<span class="fk">دخل هالشهر</span><span class="fv"><span dir="ltr">${inn?'+':''}${fmt(inn)}</span></span></div>
     <div class="out">${fi('out')}<span class="fk">طلع هالشهر</span><span class="fv"><span dir="ltr">${out?'−':''}${fmt(out)}</span></span></div>
