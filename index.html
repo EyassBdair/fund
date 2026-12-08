@@ -391,7 +391,8 @@ function memberCalc(m){
   const subMonths={};subs.forEach(p=>{if(p.month){subMonths[p.month]=subMonths[p.month]||{amt:0,date:p.date};subMonths[p.month].amt+=Number(p.amount||0);if(p.date<subMonths[p.month].date)subMonths[p.month].date=p.date}});
   const subTotal=subs.reduce((s,p)=>s+Number(p.amount||0),0);
   const paidCount=Object.keys(subMonths).filter(k=>subMonths[k].amt>=c.fee).length;
-  const paidBefore=Object.keys(subMonths).filter(k=>idx(k)<idx(curYM())&&subMonths[k].amt>=c.fee).length;
+  /* months paid up to and including this month count toward loan eligibility; months paid ahead do not */
+  const paidBefore=Object.keys(subMonths).filter(k=>idx(k)<=idx(curYM())&&subMonths[k].amt>=c.fee).length;
   // expected months
   const missing=[];let ban=null;
   if(c.start){
@@ -432,7 +433,7 @@ function checkLoan(memberId,amount,ignoreLoanId){
   const mc=memberCalc(m);const f=fund();const p=f.p;
   if(m.withdrawMonth)out.push('العضو منسحب من الصندوق');
   const C=cfg();const left=C.minMonths-mc.paidBefore;
-  if(left>0)out.push(`دافع ${mc.paidBefore} من ${C.minMonths} شهور اشتراك قبل هالشهر، بيصير مؤهل بعد ${left} ${plural(left,'شهر','شهور')}`);
+  if(left>0)out.push(`دافع ${mc.paidBefore} من ${C.minMonths} شهور اشتراك، بيصير مؤهل بعد ${left} ${plural(left,'شهر','شهور')}`);
   if(mc.ban)out.push(`محروم من السلف لحد ${mLabel(mc.ban)} (تأخر ${C.banAfter} شهور متتالية)`);
   if(mc.missing.length)out.push(`عليه ${mc.missing.length} اشتراك متأخر`);
   if(f.value<C.minFund)out.push(`الصندوق لسا ما وصل ${fmt(C.minFund)} (هلأ ${fmt(f.value)})`);
@@ -533,7 +534,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='15';
+const APPV='16';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
