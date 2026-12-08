@@ -572,7 +572,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='21';
+const APPV='22';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -857,19 +857,19 @@ function vPlan(v){
   const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
   const RND=['الدور الأول','الدور الثاني','الدور الثالث'];const ORDM=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
   const ml=ym=>`${esc(mLabel(ym))} <span class="num" style="opacity:.7">(${Number(ym.slice(5))})</span>`;
-  const qrow=(num,m,title,line1,line2,now)=>`<div class="row tap" data-act="member" data-id="${m.id}"><span class="qn">${num}</span><div class="grow"><h3>${title}</h3><div class="meta" style="color:var(--ink);font-weight:600">${line1}</div>${line2?`<div class="meta">${line2}</div>`:''}</div>${now?'<span class="chip ok">هلأ</span>':''}</div>`;
+  const qrow=(num,m,title,line1,line2,now)=>`<div class="row"><span class="qn">${num}</span><div class="grow"><h3>${title}</h3><div class="meta" style="color:var(--ink);font-weight:600">${line1}</div>${line2?`<div class="meta">${line2}</div>`:''}</div>${now?'<span class="chip ok">هلأ</span>':''}</div>`;
   let n=0;
   for(let r=1;r<=Q.rounds;r++){
     const xs=Q.list.filter(x=>x.round===r);const hold=r===1?Q.holding:[];
     if(!xs.length&&!hold.length)continue;
     h+=`<div class="sec"><div class="sechead"><h2>${RND[r-1]||'الدور '+r}</h2><span class="meta">${r===1?'أول سلفة لكل عضو':'بعد ما يسدّ سلفته اللي قبل'}</span></div><div class="panel list">
-     ${hold.map(m=>qrow('✓',m,`العضو ${ORDM[hold.indexOf(m)]} · ${esc(m.name)}`,'عنده سلفة هلأ وعم يسدّها','')).join('')}
-     ${xs.map((x,pos)=>{n++;pos+=hold.length;const now=idx(x.ym)<=idx(curYM());return qrow(n,x.m,`العضو ${ORDM[pos]||pos+1} · ${esc(x.m.name)}`,`${now?'هلأ':ml(x.ym)} · ${fmt(x.amount)} دينار`,`قسط ${fmt(x.inst)} × ${x.dur} · بتخلص ${ml(x.end)}`,now)}).join('')}
+     ${hold.map(m=>qrow('✓',m,`العضو ${ORDM[hold.indexOf(m)]}`,'عنده سلفة هلأ وعم يسدّها','')).join('')}
+     ${xs.map((x,pos)=>{n++;pos+=hold.length;const now=idx(x.ym)<=idx(curYM());return qrow(n,x.m,`العضو ${ORDM[pos]||pos+1}`,`${now?'هلأ':ml(x.ym)} · ${fmt(x.amount)} دينار`,`قسط ${fmt(x.inst)} × ${x.dur} · بتخلص ${ml(x.end)}`,now)}).join('')}
     </div></div>`;
   }
-  if(Q.left.length)h+=`<div class="note">ما بيوصل دورهم بالحسبة: ${Q.left.map(m=>esc(m.name)).join('، ')}</div>`;
+  if(Q.left.length)h+=`<div class="note">${Q.left.length} ${plural(Q.left.length,'عضو ما بيوصل دوره','أعضاء ما بيوصل دورهم')} بالحسبة</div>`;
   if(Q.list.length>1){const g=Q.list.slice(1).map((x,i)=>idx(x.ym)-idx(Q.list[i].ym));const avg=Math.round(g.reduce((a,b)=>a+b,0)/g.length);
-    h+=`<div class="panel list"><div class="row"><div class="grow"><h3>كل كم شهر بتطلع سلفة</h3><div class="meta">بالمعدل حسب الحسبة</div></div><span class="amt">${avg} ${plural(avg,'شهر','شهور')}</span></div>${(()=>{const a=Q.list.find(x=>x.round===1),b=Q.list.find(x=>x.round===2&&a&&x.m.id===a.m.id);return b?`<div class="row"><div class="grow"><h3>العضو الأول بياخذ سلفته الثانية</h3><div class="meta">${esc(a.m.name)}، بعد ما يخلّص الأولى</div></div><span class="amt" style="font-size:.9rem">${ml(b.ym)}</span></div>`:''})()}</div>`}
+    h+=`<div class="panel list"><div class="row"><div class="grow"><h3>كل كم شهر بتطلع سلفة</h3><div class="meta">بالمعدل حسب الحسبة</div></div><span class="amt">${avg} ${plural(avg,'شهر','شهور')}</span></div>${(()=>{const a=Q.list.find(x=>x.round===1),b=Q.list.find(x=>x.round===2&&a&&x.m.id===a.m.id);return b?`<div class="row"><div class="grow"><h3>العضو الأول بياخذ سلفته الثانية</h3><div class="meta">بعد ما يخلّص الأولى</div></div><span class="amt" style="font-size:.9rem">${ml(b.ym)}</span></div>`:''})()}</div>`}
   h+=`<div class="hint">حسبة تقريبية: كل الأعضاء بيدفعوا اشتراكهم وأقساطهم بوقتها، وكل سلفة بسقف سنتها. الدور حسب ترتيب الأعضاء، واللي أخذ أقل بيكون قبل. العضو بياخذ سلفة جديدة بعد ما يسدّ اللي قبلها. إذا حدا أخذ أقل من السقف أو تأخر، بتتغيّر المواعيد.</div>`;
   h+=`<details class="fold"><summary><span><h2>قواعد كل سنة</h2><span class="meta">السقف والحد الأدنى بيزيدوا كل سنة</span></span></summary><div style="margin-top:10px">${yearsTable(5)}</div></details>`;
   h+=`<div class="btns"><button class="btn" data-act="exportPlan" ${S.dl?'':'hidden'}>تنزيل المواعيد Excel</button></div>`;
