@@ -195,6 +195,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 .tree{display:grid;gap:4px;font-size:.86rem;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto}
 .tree div{white-space:nowrap}
 .menu .row{padding-block:14px}
+/* member page */
+.back{display:inline-flex;gap:2px;padding-inline:2px;margin-bottom:-6px}
+.mtop{display:flex;align-items:center;gap:14px}
+.mtop .av{width:56px;height:56px;font-size:1.35rem}
+.mtop h2{font-size:1.3rem;line-height:1.3}
+.mtop a{color:var(--accent);text-decoration:none}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.mt{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 10px;display:grid;gap:1px;font-size:.78rem;min-width:0}
+.mt b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .st{font-weight:600;color:var(--muted)}
+.mt.ok{background:var(--ok-soft);border-color:transparent}.mt.ok .st{color:var(--ok)}
+.mt.bad{background:var(--bad-soft);border-color:transparent}.mt.bad .st{color:var(--bad)}
+.lcard{display:grid;gap:10px;padding:14px}
+.lcard .lh{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.lstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.lstats div{background:var(--surface-2);border-radius:10px;padding:7px 4px;display:grid}
+.lstats b{font-size:.98rem}
+.lcard .fold{padding:10px 12px;background:var(--surface-2);border:0;border-radius:12px}
+.sched{display:grid;font-size:.84rem;margin-top:8px}
+.sched div{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.sched div:last-child{border-bottom:0}
+.sched .ok{color:var(--ok)}.sched .bad{color:var(--bad)}.sched .part{color:var(--warn)}
 .mswitch{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
 .mswitch h2{font-size:1.15rem}
 .mswitch .btn{width:44px;height:44px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
@@ -437,7 +459,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='6';
+const APPV='7';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -451,7 +473,7 @@ function diagText(){
 function render(){
   S.cache={};const c=cfg();ghChip();
   document.body.classList.toggle('gate',!!S.gate);
-  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='more'&&['pays','plan','settings'].includes(S.tab)))?'page':'false'));
+  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')||(b.dataset.t==='more'&&['pays','plan','settings'].includes(S.tab)))?'page':'false'));
   if(S.gate){vGate($('#view'));return}
   document.title=c.name;
   $('#fundName').textContent=c.name;
@@ -459,12 +481,12 @@ function render(){
   if(!S.db&&S.dbChecked&&!S.local){$('#hsub').textContent='التخزين مش متاح بهالعرض';}
   else if(loading){$('#hsub').textContent='جاري التحميل…';}
   else{const f=fund();$('#hsub').innerHTML=(S.canWrite?'':'<span class="chip">عرض فقط</span> ')+(c.start?`السنة ${f.p.year} · ${esc(mLabel(curYM()))}`:'حدد شهر بداية الصندوق من الإعدادات');}
-  $('#fab').hidden=!S.db||!S.canWrite||!sortedMembers().length||['settings','plan'].includes(S.tab);
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  $('#fab').hidden=!S.db||!S.canWrite||!sortedMembers().length||['settings','plan','member'].includes(S.tab);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')));
   const v=$('#view');
   if(!S.db&&S.dbChecked&&!S.local){v.innerHTML=`<div class="panel empty"><h3>التخزين مش متاح</h3><div>افتح الصفحة من حسابك على Claude عشان تقدر تشوف وتسجل البيانات.</div></div>`;return}
   if(loading){v.innerHTML=`<div class="panel empty">جاري تحميل بيانات الصندوق…</div>`;return}
-  ({dash:vDash,members:vMembers,loans:vLoans,plan:vPlan,pays:vPays,stmt:vStmt,settings:vSettings})[S.tab](v);
+  ({dash:vDash,member:vMember,members:vMembers,loans:vLoans,plan:vPlan,pays:vPays,stmt:vStmt,settings:vSettings})[S.tab](v);
 }
 
 function hero(label,value,line,minis){
@@ -489,7 +511,7 @@ function vDash(v){
     const unpaidNames=stmtData(cm.ym).rows.filter(r=>!r.subFor).map(r=>r.m.name);
     h+=`<div class="sec"><div class="sechead"><h2>${mLabel(cm.ym)}</h2><button class="btn ghost sm" data-act="openMonth" data-ym="${cm.ym}">الكشف الكامل</button></div>
      <div class="panel list">
-      <div class="row"><span class="ic">${icon('in')}</span><div class="grow"><h3>دخل الشهر</h3><div class="meta">اشتراكات ${fmt(cm.subs)} · أقساط ${fmt(cm.inst)}</div></div><span class="amt">${N(cm.inn)}</span></div>
+      <div class="row"><span class="ic">${icon('in')}</span><div class="grow"><h3>دخل الشهر</h3><div class="meta">اشتراكات الشهر ${fmt(cm.subsFor)} · أقساط ${fmt(cm.inst)}</div></div><span class="amt">${N(cm.incFor)}</span></div>
       <div class="row"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلف طلعت</h3><div class="meta">${cm.nl?cm.nl+' '+plural(cm.nl,'سلفة','سلف'):'ولا سلفة'}</div></div><span class="amt">${N(cm.lout)}</span></div>
       <div class="row tap" data-act="openMonth" data-ym="${cm.ym}"><span class="ic ${unpaidNames.length?'warn':'good'}">${icon(unpaidNames.length?'alert':'check')}</span><div class="grow"><h3>${unpaidNames.length?`${unpaidNames.length} ما ${plural(unpaidNames.length,'دفع','دفعوا')} اشتراك الشهر`:'الكل دفع اشتراك الشهر'}</h3>${unpaidNames.length?`<div class="meta">${esc(unpaidNames.slice(0,3).join('، '))}${unpaidNames.length>3?' وغيرهم':''}</div>`:''}</div></div>
      </div></div>`;
@@ -507,8 +529,8 @@ function monthsBlock(ser){
   if(ser.length<2)return '';
   return `<div class="sec"><div class="sechead"><h2>كل الشهور</h2><span class="meta"><span class="dot" style="background:var(--accent)"></span> الكاش <span class="dot" style="background:var(--chart-2)"></span> قيمة الصندوق</span></div>
    <div class="panel" style="padding:12px 10px 4px">${chartSvg(ser)}</div>
-   <div class="panel tblwrap"><table><thead><tr><th>الشهر</th><th>الداخل</th><th>سلف طلعت</th><th>الموجود</th><th>المفروض</th><th>الفرق</th><th>مع الأعضاء</th><th>ما دفعوا</th></tr></thead><tbody>
-   ${ser.slice().reverse().map(m=>`<tr class="tap${m.ym===curYM()?' cur':''}" data-act="openMonth" data-ym="${m.ym}" style="cursor:pointer"><td>${mLabel(m.ym)}</td><td>${N(m.inn)}</td><td>${m.lout?N(m.lout):'—'}</td><td><b>${N(m.cash)}</b></td><td>${N(m.expected)}</td><td>${diffChip(m.diff)}</td><td>${N(m.owed)}</td><td>${m.unpaid?`<span class="chip warn">${m.unpaid}</span>`:'—'}</td></tr>`).join('')}
+   <div class="panel tblwrap"><table><thead><tr><th>الشهر</th><th>الدخل</th><th>سلف طلعت</th><th>الموجود</th><th>المفروض</th><th>الفرق</th><th>مع الأعضاء</th><th>ما دفعوا</th></tr></thead><tbody>
+   ${ser.slice().reverse().map(m=>`<tr class="tap${m.ym===curYM()?' cur':''}" data-act="openMonth" data-ym="${m.ym}" style="cursor:pointer"><td>${mLabel(m.ym)}</td><td>${N(m.incFor)}</td><td>${m.lout?N(m.lout):'—'}</td><td><b>${N(m.cash)}</b></td><td>${N(m.expected)}</td><td>${diffChip(m.diff)}</td><td>${N(m.owed)}</td><td>${m.unpaid?`<span class="chip warn">${m.unpaid}</span>`:'—'}</td></tr>`).join('')}
    </tbody></table></div></div>`
 }
 function memberStatus(m,mc){
@@ -580,7 +602,9 @@ function stmtData(ym){
     const subPay=arr(S.payments).find(p=>p.memberId===m.id&&p.type==='sub'&&p.month===ym);
     return{m,sub,inst,subFor:!!subPay,subPay}});
   const tin=ps.reduce((s,p)=>s+Number(p.amount),0),tout=ls.reduce((s,l)=>s+Number(l.amount),0);
-  return{rows,tin,tout,cashEnd,ls,fee:c.fee}
+  const subsFor=arr(S.payments).filter(p=>p.type==='sub'&&p.month===ym).reduce((s,p)=>s+Number(p.amount||0),0);
+  const instIn=ps.filter(p=>p.type!=='sub').reduce((s,p)=>s+Number(p.amount||0),0);
+  return{rows,tin,tout,cashEnd,ls,fee:c.fee,subsFor,instIn,inc:subsFor+instIn}
 }
 function diffChip(d){return Math.abs(d)<0.005?'<span class="chip ok">مطابق</span>':d<0?`<span class="chip bad">ناقص ${fmt(-d)}</span>`:`<span class="chip ok">زايد ${fmt(d)}</span>`}
 function valueCash(ym){const end=`${ym}-31`;return arr(S.payments).filter(p=>p.date<=end).reduce((a,p)=>a+Number(p.amount||0),0)-arr(S.loans).filter(l=>l.date<=end).reduce((a,l)=>a+Number(l.amount||0),0)}
@@ -601,23 +625,19 @@ function vStmt(v){
   const ym=S.stmtMonth||curYM();const d=stmtData(ym);
   const unpaid=d.rows.filter(r=>!r.subFor).length;
   const dm=dt=>`<span class="num">${String(dt).slice(8)}/${String(dt).slice(5,7)}</span>`;
-  /* subscriptions for this month paid in an earlier month count in that month's cash */
-  const early=d.rows.filter(r=>r.subPay&&ymOf(r.subPay.date)<ym);
-  const earlySum=early.reduce((a,r)=>a+Number(r.subPay.amount||0),0);
-  const ahead=arr(S.payments).filter(p=>p.type==='sub'&&ymOf(p.date)===ym&&p.month>ym);const aheadSum=ahead.reduce((a,p)=>a+Number(p.amount||0),0);
+  const ahead=arr(S.payments).filter(p=>p.type==='sub'&&ymOf(p.date)===ym&&p.month>ym);
   const aheadOf=id=>[...new Set(ahead.filter(p=>p.memberId===id).map(p=>MN[Number(p.month.slice(5))-1]))];
-  const earlyMs=[...new Set(early.map(r=>ymOf(r.subPay.date)))];const earlyWhen=earlyMs.length===1?`ب${MN[Number(earlyMs[0].slice(5))-1]}`:'قبل';const earlyIn=earlyMs.length===1?'ذاك الشهر':'الشهور اللي قبل';
   const subNote=r=>{if(!r.subFor)return '<span class="chip warn">ما دفع اشتراك الشهر</span>';const pd=r.subPay.date,pm=ymOf(pd);
     return pm<ym?`اشتراك الشهر مدفوع من قبل · ${dm(pd)}`:pm>ym?`اشتراك الشهر اندفع متأخر · ${dm(pd)}`:`اشتراك الشهر مدفوع · ${dm(pd)}`};
   const first=monthSeries()[0];const atFirst=!first||ym<=first.ym,atLast=ym>=curYM();
   let h=`<div class="mswitch"><button class="btn ghost" data-act="mstep" data-d="-1" ${atFirst?'disabled':''} aria-label="الشهر اللي قبل"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
    <div><div class="meta">الكشف الشهري</div><h2>${mLabel(ym)}</h2></div>
    <button class="btn ghost" data-act="mstep" data-d="1" ${atLast?'disabled':''} aria-label="الشهر اللي بعد"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
-  ${hero('الكاش آخر الشهر',d.cashEnd,[earlySum?`${fmt(earlySum)} من اشتراكات هالشهر اندفعت ${earlyWhen}، فمحسوبة بدخل ${earlyIn}`:'',aheadSum?`الدخل فيه ${fmt(aheadSum)} اشتراكات لشهور جاية اندفعت بدري`:''].filter(Boolean).join('<br>'),[['دخل الشهر',d.tin],['سلف طلعت',d.tout],['دفعوا الاشتراك',`<span class="num">${d.rows.length-unpaid}</span> من <span class="num">${d.rows.length}</span>`]])}
-  <div class="sec"><div class="sechead"><h2>الأعضاء</h2></div>
+  ${hero('دخل الشهر',d.inc,`بالصندوق آخر الشهر <b class="num">${fmt(d.cashEnd)}</b> دينار`,[['اشتراكات الشهر',d.subsFor],['أقساط',d.instIn],['سلف طلعت',d.tout]])}
+  <div class="sec"><div class="sechead"><h2>الأعضاء</h2><span class="meta">${d.rows.length-unpaid} من ${d.rows.length} دفعوا اشتراك الشهر</span></div>
   <div class="panel list">${d.rows.length?d.rows.map(r=>`<div class="row tap" data-act="member" data-id="${r.m.id}">${av(r.m.id,r.m.name)}<div class="grow"><h3>${esc(r.m.name)}</h3>
     <div class="meta">${subNote(r)}${aheadOf(r.m.id).length?` · ودفع عن ${aheadOf(r.m.id).join(' و')}`:''}${r.inst?` · قسط ${fmt(r.inst)}`:''}</div></div>
-    ${r.sub+r.inst?`<div class="end"><span class="amt">${N(r.sub+r.inst)}</span><span class="meta">دفع هالشهر</span></div>`:''}</div>`).join(''):'<div class="empty">ما في أعضاء بهالشهر</div>'}
+    ${(r.subPay?Number(r.subPay.amount||0):0)+r.inst?`<div class="end"><span class="amt">${N((r.subPay?Number(r.subPay.amount||0):0)+r.inst)}</span><span class="meta">${r.subPay&&r.inst?'اشتراك وقسط':r.inst?'قسط':'اشتراك'}</span></div>`:''}</div>`).join(''):'<div class="empty">ما في أعضاء بهالشهر</div>'}
   ${d.ls.map(l=>`<div class="row tap" data-act="loan" data-id="${l.id}"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلفة لـ ${esc(mName(l.memberId))}</h3><div class="meta">${dLabel(l.date)}</div></div><span class="amt">−${N(l.amount)}</span></div>`).join('')}
   </div></div>
   ${positionBlock(ym,'وضع الصندوق آخر الشهر',true)}
@@ -631,7 +651,7 @@ function stmtText(ym){
   d.rows.forEach(r=>{t+=`${r.m.name}: ${r.subFor?'اشتراك ✓':'اشتراك ✗'}${r.inst?` · قسط ${fmt(r.inst)}`:''}\n`});
   d.ls.forEach(l=>{t+=`سلفة: ${mName(l.memberId)} ${fmt(l.amount)}\n`});
   const exp=expectedCashAt(ym);
-  t+=`\nدخل الشهر: ${fmt(d.tin)}\nسلف طلعت: ${fmt(d.tout)}\nالكاش آخر الشهر: ${fmt(d.cashEnd)}\nالمفروض يكون: ${fmt(exp)} (الفرق ${fmt(d.cashEnd-exp)})\nالحد الأدنى: ${fmt(params(ym).min)}\n`;
+  t+=`\nدخل الشهر: ${fmt(d.inc)} (اشتراكات ${fmt(d.subsFor)} · أقساط ${fmt(d.instIn)})\nسلف طلعت: ${fmt(d.tout)}\nالكاش آخر الشهر: ${fmt(d.cashEnd)}\nالمفروض يكون: ${fmt(exp)} (الفرق ${fmt(d.cashEnd-exp)})\nالحد الأدنى: ${fmt(params(ym).min)}\n`;
   const act=arr(S.loans).map(l=>({l,k:loanCalc(l)})).filter(x=>!x.k.done);
   if(act.length){t+=`\nسلف شغالة:\n`;act.forEach(({l,k})=>{t+=`${mName(l.memberId)}: باقي ${fmt(k.remaining)}\n`})}
   return t
@@ -720,13 +740,14 @@ function monthSeries(){
     const ps=arr(S.payments).filter(p=>ymOf(p.date)===ym);
     const subs=ps.filter(p=>p.type==='sub').reduce((s,p)=>s+Number(p.amount||0),0);
     const inst=ps.filter(p=>p.type!=='sub').reduce((s,p)=>s+Number(p.amount||0),0);
+    const subsFor=arr(S.payments).filter(p=>p.type==='sub'&&p.month===ym).reduce((s,p)=>s+Number(p.amount||0),0);
     const lout=arr(S.loans).filter(l=>ymOf(l.date)===ym).reduce((s,l)=>s+Number(l.amount||0),0);
     const nl=arr(S.loans).filter(l=>ymOf(l.date)===ym).length;
     const cash=arr(S.payments).filter(p=>p.date<=end).reduce((s,p)=>s+Number(p.amount||0),0)-arr(S.loans).filter(l=>l.date<=end).reduce((s,l)=>s+Number(l.amount||0),0);
     const owed=arr(S.loans).filter(l=>l.date<=end).reduce((s,l)=>s+Math.max(0,Number(l.amount)-arr(S.payments).filter(p=>p.loanId===l.id&&p.date<=end).reduce((a,p)=>a+Number(p.amount||0),0)),0);
     const unpaid=stmtData(ym).rows.filter(r=>!r.subFor).length;
     const expected=expectedCashAt(ym);
-    out.push({ym,subs,inst,inn:subs+inst,lout,nl,cash,owed,value:cash+owed,unpaid,year:yearOf(ym),expected,diff:cash-expected,min:params(ym).min,nActive:loansAt(ym).length})}
+    out.push({ym,subs,inst,inn:subs+inst,subsFor,incFor:subsFor+inst,lout,nl,cash,owed,value:cash+owed,unpaid,year:yearOf(ym),expected,diff:cash-expected,min:params(ym).min,nActive:loansAt(ym).length})}
   return out
 }
 function chartSvg(series){
@@ -748,7 +769,7 @@ function monthSheetRows(ym){
   const rows=[[`كشف ${mLabel(ym)}`],[],['العضو','اشتراك الشهر','اشتراكات مدفوعة','أقساط وسداد','المجموع']];
   d.rows.forEach(r=>rows.push([r.m.name,r.subFor?'مدفوع':'مش مدفوع',r.sub,r.inst,r.sub+r.inst]));
   rows.push([]);d.ls.forEach(l=>rows.push(['سلفة طلعت',mName(l.memberId),l.date,'',-Number(l.amount)]));
-  rows.push([],['دخل الشهر',d.tin],['سلف طلعت',d.tout],['الكاش آخر الشهر',d.cashEnd]);
+  rows.push([],['دخل الشهر',d.inc],['اشتراكات الشهر',d.subsFor],['أقساط',d.instIn],['سلف طلعت',d.tout],['الكاش آخر الشهر',d.cashEnd]);
   const exp=expectedCashAt(ym),al=loansAt(ym);
   rows.push(['الحد الأدنى',params(ym).min],['المفروض يكون',exp],['الفرق',d.cashEnd-exp],[],['سلف شغالة آخر الشهر','العضو','المبلغ','المدفوع','الضايل']);
   al.forEach(x=>rows.push([x.l.date,mName(x.l.memberId),Number(x.l.amount),x.paid,x.remaining]));
@@ -764,7 +785,7 @@ async function exportExcel(onlyYm){
   if(onlyYm==='plan'){planSheets(add)}
   else if(onlyYm){add(onlyYm,monthSheetRows(onlyYm),[22,14,16,14,12])}
   else{
-    add('الملخص الشهري',[['الشهر','السنة','اشتراكات','أقساط وسداد','الداخل','سلف طلعت','عدد السلف','الكاش آخر الشهر','سلف مع الأعضاء','قيمة الصندوق','ما دفعوا اشتراك','الحد الأدنى','المفروض يكون','الفرق','سلف شغالة']].concat(ser.map(m=>[m.ym,m.year,m.subs,m.inst,m.inn,m.lout,m.nl,m.cash,m.owed,m.value,m.unpaid,m.min,m.expected,m.diff,m.nActive])),[10,6,10,12,10,10,9,14,14,12,13,10,12,9,10]);
+    add('الملخص الشهري',[['الشهر','السنة','اشتراكات الشهر','أقساط وسداد','الدخل','سلف طلعت','عدد السلف','الكاش آخر الشهر','سلف مع الأعضاء','قيمة الصندوق','ما دفعوا اشتراك','الحد الأدنى','المفروض يكون','الفرق','سلف شغالة']].concat(ser.map(m=>[m.ym,m.year,m.subsFor,m.inst,m.incFor,m.lout,m.nl,m.cash,m.owed,m.value,m.unpaid,m.min,m.expected,m.diff,m.nActive])),[10,6,10,12,10,10,9,14,14,12,13,10,12,9,10]);
     add('الأعضاء',[['الاسم','التلفون','أول شهر','منسحب من','مجموع الاشتراكات','شهور مدفوعة','اشتراكات متأخرة','أقساط مدفوعة','باقي عليه']].concat(sortedMembers(true).map(m=>{const mc=memberCalc(m);return[m.name,m.phone||'',m.joinMonth||'',m.withdrawMonth||'',mc.subTotal,mc.paidCount,mc.missing.length,mc.instTotal,mc.owed]})),[18,14,10,10,14,11,13,12,10]);
     add('السلف',[['العضو','تاريخ الصرف','المبلغ','القسط','المدفوع','الباقي','آخر قسط','الحالة','السبب','ملاحظة']].concat(arr(S.loans).sort((a,b)=>a.date<b.date?-1:1).map(l=>{const k=loanCalc(l);return[mName(l.memberId),l.date,Number(l.amount),Number(l.installment),k.paid,k.remaining,k.endYM,k.done?'مسددة':(k.behind>0?'متأخرة':'شغالة'),l.reason==='emergency'?'طارئ':'عادي',l.note||'']})),[18,12,9,8,9,9,10,9,8,20]);
     add('الدفعات',[['التاريخ','العضو','النوع','عن شهر','المبلغ','ملاحظة']].concat(arr(S.payments).sort((x,y)=>x.date<y.date?-1:1).map(p=>[p.date,mName(p.memberId),typeLabel[p.type]||p.type,p.month||'',Number(p.amount),p.note||''])),[12,18,10,10,9,22]);
@@ -868,23 +889,64 @@ function sheetMember(id){
   });
 }
 
-function sheetMemberDetail(id){
-  const m=S.members[id];if(!m)return;const mc=memberCalc(m);const c=cfg();const p=params(curYM());
-  const issues=checkLoan(id,p.ceil);
-  const ps=paysOf(x=>x.memberId===id).sort((a,b)=>a.date<b.date?1:-1);
-  openSheet(m.name,`<div class="chips">${memberChips(m,mc)}</div>
-   <dl class="kv"><dt>التلفون</dt><dd class="num">${esc(m.phone)||'—'}</dd><dt>اشترك من</dt><dd>${mLabel(m.joinMonth)}</dd><dt>مجموع الاشتراكات</dt><dd>${N(mc.subTotal)} (${mc.paidCount} شهر)</dd><dt>أقساط مدفوعة</dt><dd>${N(mc.instTotal)}</dd>
-   ${mc.actives.length?`<dt>سلف شغالة</dt><dd>${mc.actives.length} · ضايل ${N(mc.owed)}</dd>`:''}</dl>
-   ${mc.missing.length?`<div class="note">اشتراكات مش مدفوعة: ${mc.missing.map(mLabel).join('، ')}</div>`:''}
-   <div class="${issues.length?'note':'note info'}">${issues.length?'سلفة بالسقف ('+fmt(p.ceil)+'): '+esc(issues.join(' · ')):'بيقدر يطلب سلفة لحد '+fmt(p.ceil)+' دينار'}</div>
-   ${(()=>{if(m.withdrawMonth)return '';const e=eligibility(m);return e.now?'':`<div class="note info">أبكر موعد لسلفة جديدة: ${esc(mLabel(e.from))}${e.pending?' (بعد ما يدفع المتأخر)':''}</div>`})()}
-   <div class="btns w"><button class="btn pri" id="d_pay">تسجيل دفعة</button><button class="btn" id="d_loan">سلفة جديدة</button><button class="btn" id="d_edit">تعديل</button></div>
-   ${mc.loans.length?`<h3>السلف</h3><div class="panel list">${mc.loans.map(loanRow).join('')}</div>`:''}
-   <h3>الدفعات</h3><div class="panel list">${ps.length?ps.slice(0,60).map(payRow).join(''):'<div class="empty">ما في دفعات</div>'}</div>`,()=>{
-     $('#d_pay').onclick=()=>sheetPay(id);
-     if($('#d_loan'))$('#d_loan').onclick=()=>sheetLoan(null,id);
-     $('#d_edit').onclick=()=>sheetMember(id);
-   });
+/* member page: its own screen; the phone's back swipe returns to where it was opened */
+function openMember(id){
+  if(!S.members[id])return;closeSheet();
+  if(S.tab!=='member'){S.backTab=S.tab;try{history.pushState({fundPage:'member'},'')}catch(_){}}
+  S.tab='member';S.mid=id;render();window.scrollTo({top:0});
+}
+function leaveMember(){if(S.tab==='member'&&history.state&&history.state.fundPage==='member'){try{history.replaceState(null,'')}catch(_){}}}
+function goBack(){if(history.state&&history.state.fundPage==='member')history.back();else{S.tab=S.backTab||'members';render();window.scrollTo({top:0})}}
+window.addEventListener('popstate',()=>{if(S.tab==='member'){closeSheet();S.tab=S.backTab||'members';render();window.scrollTo({top:0})}});
+
+/* each installment of a loan: due month, and whether it is paid (payments fill installments in order) */
+function loanSchedule(l,k){
+  const amount=Number(l.amount)||0,inst=Number(l.installment)||1,lym=ymOf(l.date);
+  let cum=0,pi=0;const ps=k.ps;const out=[];
+  for(let n=1;n<=k.nPay;n++){
+    const need=Math.min(amount,n*inst),size=need-Math.min(amount,(n-1)*inst);
+    while(pi<ps.length&&cum<need){cum+=Number(ps[pi].amount||0);pi++}
+    const paidPart=Math.max(0,Math.min(size,k.paid-Math.min(amount,(n-1)*inst)));
+    const ym=addM(lym,n);
+    out.push({n,ym,size,paidPart,on:cum>=need&&pi>0?ps[pi-1].date:null,due:idx(ym)<=idx(dueYM())});
+  }
+  return out
+}
+function vMember(v){
+  const m=S.members[S.mid];if(!m){S.tab='members';vMembers(v);return}
+  const mc=memberCalc(m),c=cfg(),p=params(curYM());
+  const dm=d=>`<span class="num">${String(d).slice(8)}/${String(d).slice(5,7)}</span>`;
+  const back=S.backTab==='members'||!S.backTab?'الأعضاء':S.backTab==='stmt'?'الكشف':S.backTab==='dash'?'الملخص':'رجوع';
+  let h=`<button class="btn ghost back" data-act="back"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>${back}</button>
+   <div class="mtop">${av(m.id,m.name)}<div class="grow"><h2>${esc(m.name)}</h2><div class="meta">عضو من ${mLabel(m.joinMonth||c.start)}${m.phone?` · <a href="tel:${esc(m.phone)}" class="num">${esc(m.phone)}</a>`:''}${m.note?' · '+esc(m.note):''}</div>${(x=>x?`<div class="chips">${x}</div>`:'')(memberChips(m,mc))}</div></div>`;
+  h+=hero('مجموع اللي دفعه للصندوق',mc.subTotal+mc.instTotal,'',[['اشتراكات',mc.subTotal],['أقساط سلف',mc.instTotal],['ضايل عليه',mc.owed]]);
+  h+=`<div class="btns w"><button class="btn pri" data-act="payFor" data-id="${m.id}">تسجيل دفعة</button><button class="btn" data-act="loanFor" data-id="${m.id}">سلفة جديدة</button><button class="btn" data-act="editMember" data-id="${m.id}">تعديل البيانات</button></div>`;
+  if(mc.missing.length)h+=`<div class="note">ما دفع اشتراك: ${mc.missing.map(mLabel).join('، ')} · المطلوب ${fmt(mc.missing.length*c.fee)} دينار</div>`;
+  /* subscriptions: one tile per month */
+  const from=m.joinMonth||c.start||curYM();const paidKeys=Object.keys(mc.subMonths).sort();
+  let to=curYM();if(paidKeys.length&&paidKeys[paidKeys.length-1]>to)to=paidKeys[paidKeys.length-1];
+  if(m.withdrawMonth&&idx(addM(m.withdrawMonth,-1))<idx(to))to=addM(m.withdrawMonth,-1);
+  const months=[];for(let i=idx(from);i<=idx(to);i++)months.push(fromIdx(i));
+  h+=`<div class="sec"><div class="sechead"><h2>الاشتراكات</h2><span class="meta">${mc.paidCount} ${plural(mc.paidCount,'شهر مدفوع','شهور مدفوعة')} · <span class="num">${fmt(mc.subTotal)}</span> دينار</span></div>
+   <div class="mgrid">${months.map(ym=>{const x=mc.subMonths[ym];const paid=x&&x.amt>=c.fee;const late=!paid&&mc.missing.includes(ym);
+     return `<div class="mt ${paid?'ok':late?'bad':''}"><b>${MN[Number(ym.slice(5))-1]}</b><span class="meta num">${ym.slice(0,4)}</span><span class="st">${paid?'✓ '+dm(x.date):x?'ناقص '+fmt(c.fee-x.amt):late?'ما دفع':'لسا'}</span></div>`}).join('')||'<div class="meta">ما في شهور لسا</div>'}</div></div>`;
+  /* loans with their installments */
+  const loans=mc.loans.slice().sort((a,b)=>a.date<b.date?1:-1);
+  h+=`<div class="sec"><div class="sechead"><h2>السلف</h2><span class="meta">${loans.length?`${loans.length} ${plural(loans.length,'سلفة','سلف')}`:''}</span></div>`;
+  h+=loans.length?loans.map(l=>{const k=l.calc;const sch=loanSchedule(l,k);const pct=Math.min(100,Math.round(k.paid/Number(l.amount)*100))||0;
+    const st=k.done?'<span class="chip ok">انسدت</span>':k.behind>0?`<span class="chip bad">متأخر ${fmt(k.behind)}</span>`:'<span class="chip">شغالة</span>';
+    return `<div class="panel lcard"><div class="lh" data-act="loan" data-id="${l.id}"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلفة ${fmt(l.amount)} دينار</h3><div class="meta">${dLabel(l.date)} · قسط ${fmt(l.installment)} × ${k.nPay}${l.reason==='emergency'?' · طارئة':''}</div></div>${st}</div>
+     <div class="bar"><i style="width:${pct}%"></i></div>
+     <div class="lstats"><div><span class="meta">دفع</span><b class="num">${fmt(k.paid)}</b></div><div><span class="meta">ضايل</span><b class="num">${fmt(k.remaining)}</b></div><div><span class="meta">${k.done?'خلصت':'آخر قسط'}</span><b>${k.done?(k.finishedOn?dm(k.finishedOn):'—'):esc(mLabel(k.endYM))}</b></div></div>
+     <details class="fold"><summary><span><h3>الأقساط</h3><span class="meta">${sch.filter(x=>x.paidPart>=x.size).length} من ${sch.length} مدفوعة</span></span></summary>
+      <div class="sched">${sch.map(x=>`<div><span>قسط ${x.n} · ${esc(mLabel(x.ym))}</span><span class="num">${fmt(x.size)} · ${x.paidPart>=x.size?`<b class="ok">✓ ${x.on?dm(x.on):''}</b>`:x.paidPart>0?`<b class="part">دفع ${fmt(x.paidPart)}</b>`:x.due?'<b class="bad">متأخر</b>':'<span class="meta">لسا</span>'}</span></div>`).join('')}</div></details></div>`}).join(''):'<div class="panel empty">ما أخذ سلف</div>';
+  const lnote=m.withdrawMonth?'':(()=>{const issues=checkLoan(m.id,p.ceil);const e=eligibility(m);return `<div class="hint" style="padding:2px 4px">${issues.length?'سلفة جديدة بالسقف ('+fmt(p.ceil)+'): '+esc(issues.join(' · ')):'بيقدر يطلب سلفة جديدة لحد '+fmt(p.ceil)+' دينار'}${e.now?'':` · أبكر موعد: ${esc(mLabel(e.from))}${e.pending?' (بعد ما يدفع المتأخر)':''}`}</div>`})();
+  h+=lnote+'</div>';
+  /* every payment, by month */
+  const ps=paysOf(x=>x.memberId===m.id).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.createdAt).localeCompare(String(a.createdAt)));
+  const groups=[];ps.forEach(x=>{const ym=ymOf(x.date);let g=groups[groups.length-1];if(!g||g.ym!==ym){g={ym,ps:[]};groups.push(g)}g.ps.push(x)});
+  h+=`<div class="sec"><div class="sechead"><h2>كل الدفعات</h2><span class="meta">${ps.length} ${plural(ps.length,'دفعة','دفعات')}</span></div>${groups.length?groups.map(g=>`<div class="sec"><div class="sechead"><h3>${mLabel(g.ym)}</h3><span class="meta num">${fmt(g.ps.reduce((a,x)=>a+Number(x.amount||0),0))}</span></div><div class="panel list">${g.ps.map(payRow).join('')}</div></div>`).join(''):'<div class="panel empty">ما في دفعات</div>'}</div>`;
+  v.innerHTML=h;
 }
 
 function nextUnpaid(mid){
@@ -1003,9 +1065,13 @@ function sheetLoanDetail(lid){
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if(a==='tab'){closeSheet();S.tab=b.dataset.t;render();window.scrollTo({top:0})}
+  if(a==='tab'){closeSheet();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})}
   else if(a==='addMember')sheetMember();
-  else if(a==='member')sheetMemberDetail(id);
+  else if(a==='member')openMember(id);
+  else if(a==='back')goBack();
+  else if(a==='payFor')sheetPay(id);
+  else if(a==='loanFor')sheetLoan(null,id);
+  else if(a==='editMember')sheetMember(id);
   else if(a==='addLoan'){if(!sortedMembers().length){toast('ضيف أعضاء أول');return}sheetLoan()}
   else if(a==='loan')sheetLoanDetail(id);
   else if(a==='editPay'){if(S.canWrite)sheetEditPay(id)}
@@ -1026,8 +1092,8 @@ document.addEventListener('click',async e=>{
   else if(a==='mstep'){S.stmtMonth=addM(S.stmtMonth||curYM(),Number(b.dataset.d));render()}
   else if(a==='openMonth'){S.tab='stmt';S.stmtMonth=b.dataset.ym;render();window.scrollTo({top:0})}
 });
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;render();window.scrollTo({top:0})});
-$('#fab').onclick=()=>sheetPay();
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
+$('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 function sheetMore(){
   const items=[['pays','الدفعات','كل الدفعات المسجلة، مع فلتر لكل عضو','list'],['plan','مواعيد السلف','مين بيقدر يستلف هلأ، ومتى الباقي','cal'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>`)
