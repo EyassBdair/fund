@@ -65,6 +65,31 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 h1{font-weight:700;font-size:1.06rem;margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{color:var(--muted);font-size:.78rem;line-height:1.3}
 .brand>div{min-width:0}
+.hact{display:flex;align-items:center;gap:8px;flex:none}
+.menubtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.menubtn svg{width:21px;height:21px}
+.menubtn.on,.menubtn[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+@media (min-width:768px){.menubtn{display:none}}
+body.gate .menubtn{display:none}
+#menu{position:fixed;inset:0;z-index:35}
+#menu[hidden]{display:none}
+.mshade{position:absolute;inset:0;background:rgba(0,0,0,.28);animation:mFade .16s ease-out}
+.mpanel{position:absolute;left:max(12px,env(safe-area-inset-left,0px));width:min(310px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 50px -14px rgba(0,0,0,.4);padding:8px;display:grid;gap:2px;transform-origin:top left;animation:mIn .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes mIn{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+.mitem{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:14px;padding:10px;color:var(--ink);cursor:pointer}
+.mitem:hover,.mitem:active{background:var(--surface-2)}
+.mitem[aria-current="true"]{background:var(--accent-soft)}
+.mitem[aria-current="true"] .ic{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.mitem .ic{width:38px;height:38px;border-radius:11px}
+.mitem .grow{display:grid;gap:1px;min-width:0}
+.mitem b{font-size:.95rem}
+.mitem small{font-size:.74rem;color:var(--muted)}
+.msep{height:1px;background:var(--line);margin:6px 10px}
+.mtheme{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 8px}
+.mtheme>span{font-size:.84rem;font-weight:600;color:var(--muted)}
+.mtheme .seg{gap:4px}
+.mtheme .seg button{padding:5px 11px;font-size:.78rem}
 
 /* wide screens: top pills */
 nav#tabs{display:flex;gap:6px;overflow-x:auto;padding-block:0 12px;scrollbar-width:none}
@@ -73,7 +98,7 @@ nav#tabs button:hover{background:var(--surface-2);color:var(--ink)}
 nav#tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
 
 /* phones: bottom tab bar */
-#bnav{position:fixed;inset:auto 0 0 0;z-index:7;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
+#bnav{position:fixed;inset:auto 0 0 0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
 #bnav button{border:0;background:none;font:inherit;color:var(--muted);display:grid;justify-items:center;gap:2px;padding:2px 0;cursor:pointer;font-size:.7rem;font-weight:600}
 #bnav .bi{width:54px;height:30px;border-radius:999px;display:grid;place-items:center;transition:background .15s}
 #bnav button[aria-current="page"]{color:var(--accent)}
@@ -265,7 +290,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
   <div class="hwrap">
     <div class="htop">
       <div class="brand"><div class="logo" aria-hidden="true">ص</div><div><h1 id="fundName">صندوق التوفير والسلف</h1><div class="sub" id="hsub">جاري التحميل…</div></div></div>
-      <button type="button" class="chip gh" id="ghChip" hidden></button>
+      <div class="hact"><button type="button" class="chip gh" id="ghChip" hidden></button>
+      <button type="button" class="menubtn" id="menuBtn" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     </div>
     <nav role="tablist" id="tabs">
       <button role="tab" data-t="dash" aria-selected="true">الملخص</button>
@@ -278,13 +304,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
     </nav>
   </div>
 </header>
+<div id="menu" hidden></div>
 <main class="main" id="view"></main>
 <nav id="bnav" aria-label="التنقل">
   <button type="button" data-t="dash"><span class="bi"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span>الملخص</button>
   <button type="button" data-t="members"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c2 .8 3.2 2.5 3.5 5.3"/></svg></span>الأعضاء</button>
   <button type="button" data-t="pays"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>تسجيل</button>
   <button type="button" data-t="stmt"><span class="bi"><svg class="i" viewBox="0 0 24 24"><path d="M6 2.8h8.2L18.5 7v13.2a1 1 0 0 1-1 1h-11.5a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z"/><path d="M14 2.8V7.2h4.5M8.5 12h7M8.5 16h7"/></svg></span>الكشف</button>
-  <button type="button" data-t="more"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></span>المزيد</button>
 </nav>
 <button class="btn pri fab w" id="fab" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>تسجيل دفعة</button>
 <div id="modal"></div>
@@ -507,7 +533,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='14';
+const APPV='15';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -534,7 +560,7 @@ function render(){
   const v=$('#view');
   if(!S.db&&S.dbChecked&&!S.local){v.innerHTML=`<div class="panel empty"><h3>التخزين مش متاح</h3><div>افتح الصفحة من حسابك على Claude عشان تقدر تشوف وتسجل البيانات.</div></div>`;return}
   if(loading){v.innerHTML=`<div class="panel empty">جاري تحميل بيانات الصندوق…</div>`;return}
-  if(['loans','plan','log','settings'].includes(S.tab))requestAnimationFrame(()=>{if(!$('#view .mback'))$('#view').insertAdjacentHTML('afterbegin','<button class="btn ghost back mback" data-act="tab" data-t="more"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>المزيد</button>')});
+  $('#menuBtn').classList.toggle('on',MENU.some(x=>x[0]===S.tab));
   ({dash:vDash,more:vMore,log:vLog,member:vMember,members:vMembers,loans:vLoans,plan:vPlan,pays:vPays,stmt:vStmt,settings:vSettings})[S.tab](v);
 }
 
@@ -1156,7 +1182,8 @@ function sheetLoanDetail(lid){
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if(a==='tab'){closeSheet();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})}
+  if(a==='menuClose'){closeMenu();return}
+  if(a==='tab'){closeSheet();closeMenu();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})}
   else if(a==='addMember')sheetMember();
   else if(a==='member')openMember(id);
   else if(a==='back')goBack();
@@ -1190,6 +1217,15 @@ document.addEventListener('click',async e=>{
 });
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
+const MENU=[['loans','السلف','الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','القواعد، المزامنة، النسخ الاحتياطية','gear']];
+function openMenu(){
+  const th=document.documentElement.dataset.theme||'';const top=$('header').getBoundingClientRect().bottom+8;
+  $('#menu').innerHTML=`<div class="mshade" data-act="menuClose"></div><div class="mpanel" role="menu" style="top:${top}px">
+   ${MENU.map(([t,a,b,i])=>`<button type="button" class="mitem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}"><span class="ic">${icon(i)}</span><span class="grow"><b>${a}</b><small>${b}</small></span></button>`).join('')}
+   <div class="msep"></div><div class="mtheme"><span>المظهر</span><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div></div>`;
+  $('#menu').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');
+}
+function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;m.innerHTML='';$('#menuBtn').setAttribute('aria-expanded','false')}
 function vMore(v){
   const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو بيقدر ياخذ سلفة، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   const th=document.documentElement.dataset.theme||'';
@@ -1203,9 +1239,10 @@ function sheetMore(){
   openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>
    <div style="display:grid;gap:8px"><h3>المظهر</h3><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([v,t])=>`<button type="button" data-act="theme" data-v="${v}" aria-pressed="${th===v}">${t}</button>`).join('')}</div><div class="hint">تلقائي: بيمشي مع إعداد التلفون</div></div>`)
 }
-$('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeSheet();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
+$('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeSheet();closeMenu();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#ghChip').onclick=()=>{S.tab='settings';render();const el=$('#sync');el&&el.scrollIntoView({block:'start'});ghSync()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeSheet()}});
+$('#menuBtn').onclick=()=>{if($('#menu').hidden){closeSheet();openMenu()}else closeMenu()};
 
 /* ---------- laptop version: storage in a chosen folder, or in this browser ---------- */
 const APPKEY='fund-ledger:'+decodeURIComponent(location.pathname).replace(/index\.html$/,'');
