@@ -66,7 +66,7 @@ h1{font-weight:700;font-size:1.06rem;margin:0;line-height:1.3;white-space:nowrap
 .sub{color:var(--muted);font-size:.78rem;line-height:1.3}
 .brand>div{min-width:0}
 .hact{display:flex;align-items:center;gap:8px;flex:none}
-.menubtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.menubtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
 .menubtn svg{width:21px;height:21px}
 .menubtn.on,.menubtn[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 @media (min-width:768px){.menubtn{display:none}}
@@ -74,21 +74,37 @@ body.gate .menubtn{display:none}
 #menu{position:fixed;inset:0;z-index:35}
 #menu[hidden]{display:none}
 .mshade{position:absolute;inset:0;background:rgba(0,0,0,.28);animation:mFade .16s ease-out}
-.drawer{position:absolute;top:0;bottom:0;right:0;width:min(84vw,330px);background:var(--bg);box-shadow:-24px 0 60px -24px rgba(0,0,0,.5);border-radius:26px 0 0 26px;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow-y:auto;animation:dIn .28s cubic-bezier(.2,.8,.2,1)}
+:root{--dw:min(80vw,320px)}
+header,#view,#bnav{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+html.menu-open,body.menu-open{overflow:hidden;overflow-x:clip;touch-action:none}
+html,body{overflow-x:clip}
+body.menu-open header,body.menu-open #view,body.menu-open #bnav{transform:translateX(calc(-1 * var(--dw)))}
+#menu .mshade{position:absolute;top:0;bottom:0;left:0;right:var(--dw);background:rgba(0,0,0,.22);border-radius:0 30px 30px 0;border-inline-start:1px solid var(--line);animation:mFade .3s ease-out}
+.drawer{position:absolute;top:0;bottom:0;right:0;width:var(--dw);background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 26px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;animation:dIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes dIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
-.dtop{display:flex;align-items:center;gap:12px;background:linear-gradient(140deg,var(--hero-a),var(--hero-b));color:var(--hero-ink);border-radius:20px;padding:16px 14px}
-.dtop .logo{background:rgba(255,255,255,.18);width:42px;height:42px;font-size:1.2rem}
-.dtop .grow{display:grid;gap:2px;min-width:0}
-.dtop b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dtop small{font-size:.76rem;opacity:.82}
-.dclose{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
-.dclose svg{width:18px;height:18px}
-.dlabel{font-size:.74rem;font-weight:700;color:var(--muted);padding:0 8px;margin-bottom:-6px}
-.dlist{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px}
-.dfoot{margin-top:auto;display:grid;gap:8px}
-.dfoot .mtheme{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
-.dver{font-size:.72rem;color:var(--muted);text-align:center}
+.dhead{padding:0 12px 18px;display:grid;gap:3px}
+.dhead b{font-size:1.5rem;font-weight:700;line-height:1.25}
+.dhead small{font-size:.8rem;color:var(--muted)}
+.dlist{display:grid;gap:2px}
+.ditem{font:inherit;display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:none;border:0;border-radius:14px;padding:12px;color:var(--ink);font-size:1.05rem;font-weight:600;cursor:pointer}
+.ditem svg.i{width:22px;height:22px;stroke-width:1.8;color:var(--ink)}
+.ditem:active{background:var(--surface-2)}
+.ditem[aria-current="true"]{background:var(--surface-2)}
+.dlabel{font-size:.9rem;font-weight:700;color:var(--ink);padding:22px 12px 6px}
+.dmembers{display:grid;gap:0}
+.dm{font:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:11px 12px;color:var(--ink);font-size:1rem;cursor:pointer}
+.dm:active,.dm[aria-current="true"]{background:var(--surface-2)}
+.dm .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dm .dot.warn{background:var(--warn)}.dm .dot.loan{background:var(--accent)}
+.dfoot{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:18px}
+.dgear{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.dgear svg{width:22px;height:22px}
+.dgear[aria-current="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.dtheme{flex:1;display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.dtheme button{flex:1;font:inherit;font-size:.82rem;font-weight:600;border:0;background:none;color:var(--muted);border-radius:999px;padding:9px 4px;cursor:pointer}
+.dtheme button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.dver{font-size:.7rem;color:var(--muted);text-align:center;padding-top:10px}
 .mitem{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:15px;padding:11px 10px;color:var(--ink);cursor:pointer}
 .mitem:hover,.mitem:active{background:var(--surface-2)}
 .mitem[aria-current="true"]{background:var(--accent-soft)}
@@ -301,7 +317,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 <header>
   <div class="hwrap">
     <div class="htop">
-      <div class="brand"><button type="button" class="menubtn" id="menuBtn" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><div class="logo" aria-hidden="true">ص</div><div><h1 id="fundName">صندوق التوفير والسلف</h1><div class="sub" id="hsub">جاري التحميل…</div></div></div>
+      <div class="brand"><button type="button" class="menubtn" id="menuBtn" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 9.5h14M5 14.5h9"/></svg></button><div class="logo" aria-hidden="true">ص</div><div><h1 id="fundName">صندوق التوفير والسلف</h1><div class="sub" id="hsub">جاري التحميل…</div></div></div>
       <div class="hact"><button type="button" class="chip gh" id="ghChip" hidden></button></div>
     </div>
     <nav role="tablist" id="tabs">
@@ -545,7 +561,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='17';
+const APPV='18';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -997,7 +1013,7 @@ function sheetMember(id){
 
 /* member page: its own screen; the phone's back swipe returns to where it was opened */
 function openMember(id){
-  if(!S.members[id])return;closeSheet();
+  if(!S.members[id])return;closeSheet();closeMenu();
   if(S.tab!=='member'){S.backTab=S.tab;try{history.pushState({fundPage:'member'},'')}catch(_){}}
   S.tab='member';S.mid=id;render();window.scrollTo({top:0});
 }
@@ -1232,15 +1248,18 @@ $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 const MENU=[['loans','السلف','الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','القواعد، المزامنة، النسخ الاحتياطية','gear']];
 function openMenu(){
   const th=document.documentElement.dataset.theme||'';
+  const mem=sortedMembers(true).map(m=>{const mc=memberCalc(m);return`<button type="button" class="dm" data-act="member" data-id="${m.id}" aria-current="${S.tab==='member'&&S.mid===m.id}"><span>${esc(m.name)}</span>${mc.missing.length||mc.behind>0?'<span class="dot warn" title="عليه متأخر"></span>':mc.actives.length?'<span class="dot loan" title="عليه سلفة"></span>':''}</button>`}).join('');
   $('#menu').innerHTML=`<div class="mshade" data-act="menuClose"></div><aside class="drawer" role="menu" aria-label="القائمة">
-   <div class="dtop"><div class="logo" aria-hidden="true">ص</div><div class="grow"><b>${esc(cfg().name)}</b><small>${esc($('#hsub').textContent)}</small></div><button type="button" class="dclose" data-act="menuClose" aria-label="سكّر القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <div class="dlabel">الصفحات</div>
-   <nav class="dlist">${MENU.map(([t,a,b,i])=>`<button type="button" class="mitem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}"><span class="ic">${icon(i)}</span><span class="grow"><b>${a}</b><small>${b}</small></span></button>`).join('')}</nav>
-   <div class="dfoot"><div class="mtheme"><span>المظهر</span><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div><div class="dver">نسخة التطبيق ${APPV}</div></div>
+   <div class="dhead"><b>${esc(cfg().name)}</b><small>${esc($('#hsub').textContent)}</small></div>
+   <nav class="dlist">${MENU.filter(x=>x[0]!=='settings').map(([t,a,,i])=>`<button type="button" class="ditem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}">${icon(i)}<span>${a}</span></button>`).join('')}</nav>
+   ${mem?`<div class="dlabel">الأعضاء</div><div class="dmembers">${mem}</div>`:''}
+   <div class="dfoot"><button type="button" class="dgear" data-act="tab" data-t="settings" aria-label="الإعدادات" aria-current="${S.tab==='settings'}">${icon('gear')}</button>
+    <div class="dtheme" role="group" aria-label="المظهر">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div>
+   <div class="dver">نسخة ${APPV}</div>
   </aside>`;
-  $('#menu').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');
+  $('#menu').hidden=false;document.body.classList.add('menu-open');document.documentElement.classList.add('menu-open');$('#menuBtn').setAttribute('aria-expanded','true');
 }
-function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;m.innerHTML='';$('#menuBtn').setAttribute('aria-expanded','false')}
+function closeMenu(){const m=$('#menu');document.body.classList.remove('menu-open');document.documentElement.classList.remove('menu-open');if(!m||m.hidden)return;m.hidden=true;m.innerHTML='';$('#menuBtn').setAttribute('aria-expanded','false')}
 function vMore(v){
   const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو بيقدر ياخذ سلفة، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   const th=document.documentElement.dataset.theme||'';
