@@ -97,6 +97,12 @@ h3{font-size:.95rem;margin:0;font-weight:600}
 .hero .hs{font-size:.8rem;opacity:.8}
 .hero .mh{font-size:.74rem;opacity:.8;font-weight:600;margin-bottom:-8px}
 .hero .mh b{font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.acts button{font:inherit;font-weight:700;font-size:.92rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 8px 12px;display:grid;justify-items:center;gap:6px;cursor:pointer;text-align:center}
+.acts button:active{background:var(--surface-2)}
+.acts .ic{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.acts small{font-size:.7rem;font-weight:500;color:var(--muted)}
+.chg b{color:var(--ink);font-weight:600}
 .logday{font-size:.8rem;color:var(--muted);font-weight:600;margin:4px 4px -4px}
 .ic.del{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .chg{font-size:.76rem;color:var(--muted);margin-top:3px;display:grid;gap:1px}
@@ -249,9 +255,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
     <nav role="tablist" id="tabs">
       <button role="tab" data-t="dash" aria-selected="true">الملخص</button>
       <button role="tab" data-t="members">الأعضاء</button>
-      <button role="tab" data-t="loans">السلف</button>
+      <button role="tab" data-t="pays">التسجيل</button>
       <button role="tab" data-t="stmt">الكشف الشهري</button>
-      <button role="tab" data-t="pays">الدفعات</button>
+      <button role="tab" data-t="loans">السلف</button>
       <button role="tab" data-t="plan">مواعيد السلف</button>
       <button role="tab" data-t="settings">الإعدادات</button>
     </nav>
@@ -261,7 +267,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 <nav id="bnav" aria-label="التنقل">
   <button type="button" data-t="dash"><span class="bi"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span>الملخص</button>
   <button type="button" data-t="members"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c2 .8 3.2 2.5 3.5 5.3"/></svg></span>الأعضاء</button>
-  <button type="button" data-t="loans"><span class="bi"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.2 9.6v4.8M17.8 9.6v4.8"/></svg></span>السلف</button>
+  <button type="button" data-t="pays"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>تسجيل</button>
   <button type="button" data-t="stmt"><span class="bi"><svg class="i" viewBox="0 0 24 24"><path d="M6 2.8h8.2L18.5 7v13.2a1 1 0 0 1-1 1h-11.5a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z"/><path d="M14 2.8V7.2h4.5M8.5 12h7M8.5 16h7"/></svg></span>الكشف</button>
   <button type="button" data-t="more"><span class="bi"><svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></span>المزيد</button>
 </nav>
@@ -407,16 +413,16 @@ function logErr(action,e,extra){
   if(S.tab==='settings'&&!$('#modal').innerHTML)render();
 }
 /* change log for payments and loans; synced like the rest of the data */
-const LOGGED={payments:1,loans:1};
-const LOGF={memberId:'العضو',type:'النوع',month:'الشهر',amount:'المبلغ',date:'التاريخ',installment:'القسط',months:'عدد الشهور',reason:'السبب',loanId:'السلفة',note:'الملاحظة',approved:'الموافقة'};
-function logVal(k,v){if(v===undefined||v===null||v==='')return '—';if(k==='memberId')return mName(v);if(k==='type')return typeLabel[v]||v;if(k==='month')return mLabel(v);if(k==='date')return dLabel(v);if(k==='reason')return v==='emergency'?'طارئة':'عادية';if(k==='approved')return v?'نعم':'لا';if(k==='loanId'){const l=S.loans[v];return l?'سلفة '+fmt(l.amount):'—'}return typeof v==='number'?fmt(v):String(v)}
-function logSum(col,r){if(!r)return '';return col==='loans'?`سلفة ${fmt(r.amount)} · قسط ${fmt(r.installment)} · ${dLabel(r.date)}`:`${typeLabel[r.type]||'دفعة'}${r.type==='sub'&&r.month?' '+mLabel(r.month):''} · ${fmt(r.amount)} دينار · ${dLabel(r.date)}`}
+const LOGGED={payments:1,loans:1,members:1};
+const LOGF={name:'الاسم',phone:'التلفون',joinMonth:'أول شهر',withdrawMonth:'الانسحاب',memberId:'العضو',type:'النوع',month:'الشهر',amount:'المبلغ',date:'التاريخ',installment:'القسط',months:'عدد الشهور',reason:'السبب',loanId:'السلفة',note:'الملاحظة',approved:'الموافقة'};
+function logVal(k,v){if(v===undefined||v===null||v==='')return '—';if(k==='memberId')return mName(v);if(k==='type')return typeLabel[v]||v;if(k==='month'||k==='joinMonth'||k==='withdrawMonth')return mLabel(v);if(k==='date')return dLabel(v);if(k==='reason')return v==='emergency'?'طارئة':'عادية';if(k==='approved')return v?'نعم':'لا';if(k==='loanId'){const l=S.loans[v];return l?'سلفة '+fmt(l.amount):'—'}return typeof v==='number'?fmt(v):String(v)}
+function logSum(col,r){if(!r)return '';if(col==='members')return `${r.name||''}${r.phone?' · '+r.phone:''} · من ${mLabel(r.joinMonth)}${r.withdrawMonth?' · منسحب '+mLabel(r.withdrawMonth):''}${r.note?' · '+r.note:''}`;return col==='loans'?`سلفة ${fmt(r.amount)} · قسط ${fmt(r.installment)} · ${dLabel(r.date)}`:`${typeLabel[r.type]||'دفعة'}${r.type==='sub'&&r.month?' '+mLabel(r.month):''} · ${fmt(r.amount)} دينار · ${dLabel(r.date)}`}
 async function logAct(act,col,id,before,after){
   if(!LOGGED[col]||!S.db)return;
   try{const r=after||before||{};const at=new Date().toISOString();
-    const changes=act==='edit'?Object.keys(LOGF).filter(k=>canon(before&&before[k])!==canon(after&&after[k])).map(k=>`${LOGF[k]}: ${logVal(k,before&&before[k])} ← ${logVal(k,after&&after[k])}`):[];
+    const changes=act==='edit'?Object.keys(LOGF).filter(k=>{const nv=x=>x===undefined||x===null||x===''?null:x;return canon(nv(before&&before[k]))!==canon(nv(after&&after[k]))}).map(k=>`${LOGF[k]}: ${logVal(k,before&&before[k])} ← ${logVal(k,after&&after[k])}`):[];
     if(act==='edit'&&!changes.length)return;
-    await S.db.collection('activity').doc().set(clean({at,createdAt:at,dev:devName(),act,col,rid:id,mid:r.memberId||'',who:mName(r.memberId),text:logSum(col,r),changes}));
+    await S.db.collection('activity').doc().set(clean({at,createdAt:at,dev:devName(),act,col,rid:id,mid:col==='members'?id:(r.memberId||''),who:col==='members'?(r.name||''):mName(r.memberId),text:logSum(col,r),before:act==='edit'?logSum(col,before):'',changes}));
   }catch(e){logErr('سجل التعديلات',e)}
 }
 async function save(col,id,data,action){
@@ -486,7 +492,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='8';
+const APPV='9';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -500,7 +506,7 @@ function diagText(){
 function render(){
   S.cache={};const c=cfg();ghChip();
   document.body.classList.toggle('gate',!!S.gate);
-  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')||(b.dataset.t==='more'&&['pays','plan','settings','log'].includes(S.tab)))?'page':'false'));
+  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')||(b.dataset.t==='more'&&['loans','plan','settings','log'].includes(S.tab)))?'page':'false'));
   if(S.gate){vGate($('#view'));return}
   document.title=c.name;
   $('#fundName').textContent=c.name;
@@ -508,7 +514,7 @@ function render(){
   if(!S.db&&S.dbChecked&&!S.local){$('#hsub').textContent='التخزين مش متاح بهالعرض';}
   else if(loading){$('#hsub').textContent='جاري التحميل…';}
   else{const f=fund();$('#hsub').innerHTML=(S.canWrite?'':'<span class="chip">عرض فقط</span> ')+(c.start?`السنة ${f.p.year} · ${esc(mLabel(curYM()))}`:'حدد شهر بداية الصندوق من الإعدادات');}
-  $('#fab').hidden=!S.db||!S.canWrite||!sortedMembers().length||['settings','plan','member','log'].includes(S.tab);
+  $('#fab').hidden=true; /* adding and editing live on the تسجيل page only */
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')));
   const v=$('#view');
   if(!S.db&&S.dbChecked&&!S.local){v.innerHTML=`<div class="panel empty"><h3>التخزين مش متاح</h3><div>افتح الصفحة من حسابك على Claude عشان تقدر تشوف وتسجل البيانات.</div></div>`;return}
@@ -531,7 +537,7 @@ function vDash(v){
   const c=cfg(),f=fund();const ms=sortedMembers();
   let h='';
   if(!c.start)h+=`<div class="note">ما حددت شهر بداية الصندوق. <button class="btn sm w" data-act="tab" data-t="settings">حدده من الإعدادات</button></div>`;
-  if(!ms.length)h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ابدأ بإضافة الأعضاء، وبعدها سجّل دفعات الاشتراك كل شهر.</div><button class="btn pri w" data-act="addMember">+ إضافة عضو</button></div>`;
+  if(!ms.length)h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ابدأ بإضافة الأعضاء، وبعدها سجّل دفعات الاشتراك كل شهر.</div><button class="btn pri w" data-act="tab" data-t="pays">روح لصفحة التسجيل</button></div>`;
   const ser=monthSeries();const cm=ser[ser.length-1];
   /* one card: the total, where it is, and this month in and out */
   if(cm){const net=cm.incFor-cm.lout;
@@ -587,7 +593,7 @@ function memberChips(m,mc){
 }
 function vMembers(v){
   const all=sortedMembers(true);
-  let h=`<div class="sechead"><h2>الأعضاء (${sortedMembers().length})</h2><button class="btn pri w" data-act="addMember">+ إضافة عضو</button></div>`;
+  let h=`<div class="sechead"><h2>الأعضاء (${sortedMembers().length})</h2></div>`;
   if(!all.length){h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ضيف الأعضاء الخمسة، وكل عضو جديد بعدين.</div></div>`;v.innerHTML=h;return}
   h+=`<div class="panel list">${all.map(m=>{const mc=memberCalc(m);return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${mc.paidCount} ${plural(mc.paidCount,'شهر مدفوع','شهور مدفوعة')}</div>${(s=>s?`<div class="chips">${s}</div>`:'')(memberStatus(m,mc))}</div><div class="end"><span class="amt">${N(mc.subTotal)}</span><span class="meta">اشتراكات</span></div></div>`}).join('')}</div>`;
   v.innerHTML=h;
@@ -604,7 +610,7 @@ function loanRow(l){
 function vLoans(v){
   const ls=arr(S.loans).map(l=>({...l,calc:loanCalc(l)})).sort((a,b)=>a.date<b.date?1:-1);
   const act=ls.filter(l=>!l.calc.done),done=ls.filter(l=>l.calc.done);
-  let h=`<div class="sechead"><h2>السلف</h2><button class="btn pri w" data-act="addLoan">+ سلفة جديدة</button></div>`;
+  let h=`<div class="sechead"><h2>السلف</h2></div>`;
   h+=`<div class="sec"><h3>شغالة (${act.length})</h3><div class="panel list">${act.length?act.map(loanRow).join(''):'<div class="empty">ما في سلف شغالة هلأ</div>'}</div></div>`;
   if(done.length)h+=`<div class="sec"><h3>مسددة (${done.length})</h3><div class="panel list">${done.map(loanRow).join('')}</div></div>`;
   v.innerHTML=h;
@@ -613,16 +619,23 @@ function vLoans(v){
 const typeLabel={sub:'اشتراك',inst:'قسط',settle:'سداد سلفة'};
 function payRow(p){
   const t=p.type==='sub'?'in':p.type;
-  return `<div class="row tap" data-act="editPay" data-id="${p.id}"><span class="ic ${t}">${icon(p.type==='sub'?'in':p.type==='settle'?'check':'inst')}</span><div class="grow"><h3>${esc(mName(p.memberId))}</h3><div class="meta">${typeLabel[p.type]||p.type}${p.type==='sub'&&p.month?' '+esc(p.month.slice(0,4)===String(p.date).slice(0,4)?MN[Number(p.month.slice(5))-1]:mLabel(p.month)):''} · <span class="num">${String(p.date).slice(8)}/${String(p.date).slice(5,7)}</span>${p.note?' · '+esc(p.note):''}</div></div><span class="amt">${N(p.amount)}</span></div>`
+  return `<div class="row${S.tab==='pays'?' tap':''}" ${S.tab==='pays'?`data-act="editPay" data-id="${p.id}"`:''}><span class="ic ${t}">${icon(p.type==='sub'?'in':p.type==='settle'?'check':'inst')}</span><div class="grow"><h3>${esc(mName(p.memberId))}</h3><div class="meta">${typeLabel[p.type]||p.type}${p.type==='sub'&&p.month?' '+esc(p.month.slice(0,4)===String(p.date).slice(0,4)?MN[Number(p.month.slice(5))-1]:mLabel(p.month)):''} · <span class="num">${String(p.date).slice(8)}/${String(p.date).slice(5,7)}</span>${p.note?' · '+esc(p.note):''}</div></div><span class="amt">${N(p.amount)}</span></div>`
 }
 function vPays(v){
   let ps=arr(S.payments).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.createdAt).localeCompare(String(a.createdAt)));
   if(S.payFilter)ps=ps.filter(p=>p.memberId===S.payFilter);
   const opts=sortedMembers(true).map(m=>`<option value="${m.id}" ${S.payFilter===m.id?'selected':''}>${esc(m.name)}</option>`).join('');
-  let h=`<div class="sechead"><h2>الدفعات</h2><div class="btns"><select id="payFilter" style="width:auto"><option value="">كل الأعضاء</option>${opts}</select><button class="btn" data-act="exportAll" ${S.dl?'':'hidden'}>تنزيل Excel</button></div></div>`;
-  if(!ps.length)h+='<div class="panel empty">ما في دفعات مسجلة. سجّل أول دفعة من زر "تسجيل دفعة".</div>';
+  const ls=arr(S.loans).map(l=>({...l,calc:loanCalc(l)})).sort((a,b)=>a.date<b.date?1:-1);const act=ls.filter(l=>!l.calc.done),done=ls.filter(l=>l.calc.done);
+  let h=`<div class="sechead"><h2>التسجيل</h2><span class="meta">كل إضافة وتعديل من هون</span></div>
+   <div class="acts w"><button type="button" data-act="newPay"><span class="ic">${icon('in')}</span>دفعة<small>اشتراك أو قسط</small></button><button type="button" data-act="addLoan"><span class="ic">${icon('out')}</span>سلفة جديدة<small>صرف سلفة لعضو</small></button><button type="button" data-act="addMember"><span class="ic">${icon('plus')}</span>عضو جديد<small>إضافة للصندوق</small></button></div>`;
+  if(!S.canWrite)h+='<div class="note">هالجهاز عرض فقط</div>';
+  h+=`<div class="sec"><div class="sechead"><h2>السلف الشغالة</h2><span class="meta">اكبس على سلفة لدفع قسط أو سدها أو تعديلها</span></div><div class="panel list">${act.length?act.map(loanRow).join(''):'<div class="empty">ما في سلف شغالة</div>'}</div>
+   ${done.length?`<details class="fold"><summary><span><h3>السلف المسددة</h3><span class="meta">${done.length}</span></span></summary><div class="panel list" style="margin-top:10px">${done.map(loanRow).join('')}</div></details>`:''}</div>`;
+  h+=`<details class="fold"><summary><span><h2>بيانات الأعضاء</h2><span class="meta">تعديل الاسم والتلفون، أو تسجيل انسحاب</span></span></summary><div class="panel list" style="margin-top:10px">${sortedMembers(true).map(m=>`<div class="row tap" data-act="editMember" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${m.withdrawMonth?'منسحب':'من '+esc(mLabel(m.joinMonth))}${m.phone?' · <span class="num">'+esc(m.phone)+'</span>':''}</div></div><span class="ic">${icon('edit')}</span></div>`).join('')||'<div class="empty">ما في أعضاء</div>'}</div></details>`;
+  h+=`<div class="sec"><div class="sechead"><h2>الدفعات</h2><div class="btns"><select id="payFilter" style="width:auto"><option value="">كل الأعضاء</option>${opts}</select><button class="btn" data-act="exportAll" ${S.dl?'':'hidden'}>Excel</button></div></div><div class="meta" style="margin:-4px 4px 0">اكبس على أي دفعة لتعدّلها أو تحذفها</div>`;
+  if(!ps.length)h+='<div class="panel empty">ما في دفعات مسجلة</div>';
   const groups=[];ps.slice(0,400).forEach(p=>{const ym=ymOf(p.date);let g=groups[groups.length-1];if(!g||g.ym!==ym){g={ym,ps:[]};groups.push(g)}g.ps.push(p)});
-  h+=groups.map(g=>`<div class="sec"><div class="sechead"><h2>${mLabel(g.ym)}</h2><span class="meta">${g.ps.length} ${plural(g.ps.length,'دفعة','دفعات')} · <span class="num">${fmt(g.ps.reduce((s,p)=>s+Number(p.amount||0),0))}</span> دينار</span></div><div class="panel list">${g.ps.map(payRow).join('')}</div></div>`).join('');
+  h+=groups.map(g=>`<div class="sec"><div class="sechead"><h3>${mLabel(g.ym)}</h3><span class="meta">${g.ps.length} ${plural(g.ps.length,'دفعة','دفعات')} · <span class="num">${fmt(g.ps.reduce((s,p)=>s+Number(p.amount||0),0))}</span> دينار</span></div><div class="panel list">${g.ps.map(payRow).join('')}</div></div>`).join('')+'</div>';
   v.innerHTML=h;
   $('#payFilter').onchange=e=>{S.payFilter=e.target.value;render()};
 }
@@ -956,7 +969,6 @@ function vMember(v){
   let h=`<button class="btn ghost back" data-act="back"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>${back}</button>
    <div class="mtop">${av(m.id,m.name)}<div class="grow"><h2>${esc(m.name)}</h2><div class="meta">عضو من ${mLabel(m.joinMonth||c.start)}${m.phone?` · <a href="tel:${esc(m.phone)}" class="num">${esc(m.phone)}</a>`:''}${m.note?' · '+esc(m.note):''}</div>${(x=>x?`<div class="chips">${x}</div>`:'')(memberChips(m,mc))}</div></div>`;
   h+=hero('مجموع اللي دفعه للصندوق',mc.subTotal+mc.instTotal,'',[['اشتراكات',mc.subTotal],['أقساط سلف',mc.instTotal],['ضايل عليه',mc.owed]]);
-  h+=`<div class="btns w"><button class="btn pri" data-act="payFor" data-id="${m.id}">تسجيل دفعة</button><button class="btn" data-act="loanFor" data-id="${m.id}">سلفة جديدة</button><button class="btn" data-act="editMember" data-id="${m.id}">تعديل البيانات</button></div>`;
   if(mc.missing.length)h+=`<div class="note">ما دفع اشتراك: ${mc.missing.map(mLabel).join('، ')} · المطلوب ${fmt(mc.missing.length*c.fee)} دينار</div>`;
   /* subscriptions: one tile per month */
   const from=m.joinMonth||c.start||curYM();const paidKeys=Object.keys(mc.subMonths).sort();
@@ -990,19 +1002,19 @@ function vLog(v){
   const real=arr(S.activity||{});
   /* records saved before the log existed still show, from their creation time */
   const known=new Set(real.filter(a=>a.act==='add').map(a=>a.rid));
-  const old=[...arr(S.payments).map(p=>['payments',p]),...arr(S.loans).map(l=>['loans',l])].filter(([c,r])=>!known.has(r.id)&&(r.createdAt||r.date)).map(([col,r])=>({at:r.createdAt||r.date+'T12:00:00Z',act:'add',col,rid:r.id,who:mName(r.memberId),text:logSum(col,r),changes:[],dev:'',old:true}));
+  const old=[...arr(S.payments).map(p=>['payments',p]),...arr(S.loans).map(l=>['loans',l]),...arr(S.members).map(m=>['members',m])].filter(([c,r])=>!known.has(r.id)&&(r.createdAt||r.date)).map(([col,r])=>({at:r.createdAt||r.date+'T12:00:00Z',act:'add',col,rid:r.id,who:col==='members'?r.name:mName(r.memberId),text:logSum(col,r),changes:[],dev:'',old:true}));
   let all=real.concat(old).filter(a=>!flt||a.col===flt).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const tl={add:{payments:'دفعة جديدة',loans:'سلفة جديدة'},edit:{payments:'تعديل دفعة',loans:'تعديل سلفة'},del:{payments:'حذف دفعة',loans:'حذف سلفة'}};
+  const tl={add:{payments:'دفعة جديدة',loans:'سلفة جديدة',members:'عضو جديد'},edit:{payments:'تعديل دفعة',loans:'تعديل سلفة',members:'تعديل عضو'},del:{payments:'حذف دفعة',loans:'حذف سلفة',members:'حذف عضو'}};
   const dayKey=a=>{const d=new Date(a.at);return isNaN(d)?String(a.at).slice(0,10):`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
   const dayLbl=k=>{const t=today(),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();return k===t?'اليوم':k===y?'مبارح':dLabel(k)};
   const hm=a=>{const d=new Date(a.at);return isNaN(d)?'':`${pad(d.getHours())}:${pad(d.getMinutes())}`};
   let h=`<div class="sechead"><h2>سجل التعديلات</h2><span class="meta">${all.length} ${plural(all.length,'حركة','حركات')}</span></div>
-   <div class="seg">${[['','الكل'],['payments','الدفعات'],['loans','السلف']].map(([k,t])=>`<button type="button" data-act="logf" data-f="${k}" aria-pressed="${flt===k}">${t}</button>`).join('')}</div>`;
+   <div class="seg">${[['','الكل'],['payments','الدفعات'],['loans','السلف'],['members','الأعضاء']].map(([k,t])=>`<button type="button" data-act="logf" data-f="${k}" aria-pressed="${flt===k}">${t}</button>`).join('')}</div>`;
   if(!all.length)h+='<div class="panel empty">لسا ما في حركات</div>';
   const groups=[];all.slice(0,300).forEach(a=>{const k=dayKey(a);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,xs:[]};groups.push(g)}g.xs.push(a)});
-  h+=groups.map(g=>`<div class="logday">${dayLbl(g.k)}</div><div class="panel list">${g.xs.map(a=>{const exists=a.act!=='del'&&S[a.col]&&S[a.col][a.rid];
-    return `<div class="row${exists?' tap':''}" ${exists?`data-act="${a.col==='loans'?'loan':'editPay'}" data-id="${a.rid}"`:''}><span class="ic${a.act==='del'?' del':''}">${icon(a.act==='add'?'plus':a.act==='edit'?'edit':'trash')}</span>
-     <div class="grow"><h3>${tl[a.act]&&tl[a.act][a.col]||'تعديل'} · ${esc(a.who||'')}</h3><div class="meta">${esc(a.text||'')}</div>${a.changes&&a.changes.length?`<div class="chg">${a.changes.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>
+  h+=groups.map(g=>`<div class="logday">${dayLbl(g.k)}</div><div class="panel list">${g.xs.map(a=>{
+    return `<div class="row"><span class="ic${a.act==='del'?' del':''}">${icon(a.act==='add'?'plus':a.act==='edit'?'edit':'trash')}</span>
+     <div class="grow"><h3>${tl[a.act]&&tl[a.act][a.col]||'تعديل'} · ${esc(a.who||'')}</h3>${a.act==='edit'?`<div class="chg">${a.before?`<span><b>قبل:</b> ${esc(a.before)}</span><span><b>بعد:</b> ${esc(a.text||'')}</span>`:`<span>${esc(a.text||'')}</span>`}${(a.changes||[]).length?`<span><b>شو تغيّر:</b> ${esc(a.changes.join(' · '))}</span>`:''}</div>`:`<div class="meta">${esc(a.text||'')}</div>`}</div>
      <div class="end"><span class="meta num">${a.old?'':hm(a)}</span><span class="meta">${a.old?'قبل السجل':esc(a.dev||'')}</span></div></div>`}).join('')}</div>`).join('');
   v.innerHTML=h;
 }
@@ -1111,11 +1123,11 @@ function sheetLoanDetail(lid){
   const l=S.loans[lid];if(!l)return;const k=loanCalc(l);
   openSheet(`سلفة ${mName(l.memberId)}`,`<dl class="kv"><dt>المبلغ</dt><dd>${N(l.amount)}</dd><dt>تاريخ الصرف</dt><dd>${dLabel(l.date)}</dd><dt>القسط</dt><dd>${N(l.installment)} × ${k.nPay}</dd><dt>آخر قسط</dt><dd>${mLabel(k.endYM)}</dd><dt>المدفوع</dt><dd>${N(k.paid)}</dd><dt>الباقي</dt><dd>${N(k.remaining)}</dd>${k.behind>0&&!k.done?`<dt>متأخر</dt><dd style="color:var(--bad)">${N(k.behind)}</dd>`:''}${l.note?`<dt>ملاحظة</dt><dd>${esc(l.note)}</dd>`:''}</dl>
    <div class="bar"><i style="width:${Math.min(100,Math.round(k.paid/l.amount*100))}%"></i></div>
-   <div class="btns w">${!k.done?'<button class="btn pri" id="ld_pay">دفع قسط</button><button class="btn" id="ld_settle">سد السلفة كاملة</button>':''}<button class="btn" id="ld_edit">تعديل</button></div>
+   ${S.tab==='pays'?`<div class="btns w">${!k.done?'<button class="btn pri" id="ld_pay">دفع قسط</button><button class="btn" id="ld_settle">سد السلفة كاملة</button>':''}<button class="btn" id="ld_edit">تعديل</button></div>`:'<div class="btns w"><button class="btn" data-act="tab" data-t="pays">الدفع والتعديل من صفحة التسجيل</button></div>'}
    <h3>الأقساط المدفوعة</h3><div class="panel list">${k.ps.length?k.ps.slice().reverse().map(payRow).join(''):'<div class="empty">ما في أقساط لسا</div>'}</div>`,()=>{
     if($('#ld_pay'))$('#ld_pay').onclick=()=>sheetPay(l.memberId);
     if($('#ld_settle'))$('#ld_settle').onclick=()=>confirmSheet('سد السلفة',`تسجيل دفعة ${fmt(k.remaining)} دينار من ${esc(mName(l.memberId))} وسد السلفة كاملة بتاريخ اليوم؟`,'سد السلفة',async()=>{if(await save('payments',null,{memberId:l.memberId,type:'settle',loanId:lid,amount:k.remaining,date:today(),note:'سداد كامل',createdAt:new Date().toISOString()}))toast('انسدت السلفة')});
-    $('#ld_edit').onclick=()=>sheetLoan(lid);
+    if($('#ld_edit'))$('#ld_edit').onclick=()=>sheetLoan(lid);
   });
 }
 
@@ -1129,10 +1141,11 @@ document.addEventListener('click',async e=>{
   else if(a==='back')goBack();
   else if(a==='payFor')sheetPay(id);
   else if(a==='loanFor')sheetLoan(null,id);
-  else if(a==='editMember')sheetMember(id);
+  else if(a==='editMember'){if(S.tab==='pays')sheetMember(id)}
   else if(a==='addLoan'){if(!sortedMembers().length){toast('ضيف أعضاء أول');return}sheetLoan()}
   else if(a==='loan')sheetLoanDetail(id);
-  else if(a==='editPay'){if(S.canWrite)sheetEditPay(id)}
+  else if(a==='editPay'){if(S.canWrite&&S.tab==='pays')sheetEditPay(id)}
+  else if(a==='newPay'){if(!sortedMembers().length){toast('ضيف أعضاء أول');return}sheetPay()}
   else if(a==='copyStmt'){const t=stmtText(S.stmtMonth||curYM());try{await navigator.clipboard.writeText(t);toast('انسخ الكشف')}catch(_){openSheet('الكشف',`<textarea id="ct" rows="14">${esc(t)}</textarea><div class="hint">حدد النص وانسخه.</div>`,()=>{$('#ct').select()})}}
   else if(a==='copyDiag'){const t=diagText();try{await navigator.clipboard.writeText(t);toast('انسخ التقرير')}catch(_){openSheet('تقرير الفحص',`<textarea id="ct" rows="16">${esc(t)}</textarea>`,()=>{$('#ct').select()})}}
   else if(a==='clearLog'){S.log=[];try{localStorage.removeItem(LOGKEY)}catch(_){}render()}
@@ -1154,7 +1167,7 @@ document.addEventListener('click',async e=>{
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 function sheetMore(){
-  const items=[['pays','الدفعات','كل الدفعات المسجلة، مع فلتر لكل عضو','list'],['plan','مواعيد السلف','مين بيقدر يستلف هلأ، ومتى الباقي','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف عالدفعات والسلف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
+  const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مواعيد السلف','مين بيقدر يستلف هلأ، ومتى الباقي','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف عالدفعات والسلف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>`)
 }
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='more'){sheetMore();return}S.tab=b.dataset.t;render();window.scrollTo({top:0})});
