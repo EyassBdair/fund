@@ -83,17 +83,27 @@ body.menu-open header,body.menu-open #view,body.menu-open #bnav{transform:transl
 .drawer{position:absolute;top:0;bottom:0;right:0;width:var(--dw);background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 26px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;animation:dIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes dIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
-.dhead{padding:0 12px 18px;display:grid;gap:3px}
-.dhead b{font-size:1.5rem;font-weight:700;line-height:1.25}
-.dhead small{font-size:.8rem;color:var(--muted)}
+.dhead{display:flex;align-items:center;gap:12px;padding:0 8px 18px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.dhead .logo{width:44px;height:44px;border-radius:14px;font-size:1.2rem}
+.dhead .grow{display:grid;gap:2px;min-width:0}
+.dhead b{font-size:1.15rem;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhead small{font-size:.78rem;color:var(--muted)}
+#menu.closing .drawer{animation:dOut .26s cubic-bezier(.4,0,.6,1) forwards}
+#menu.closing .mshade{animation:mFadeOut .26s ease-in forwards}
+@keyframes dOut{to{transform:translateX(100%)}}
+@keyframes mFadeOut{to{opacity:0}}
 .dlist{display:grid;gap:2px}
 .ditem{font:inherit;display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:none;border:0;border-radius:14px;padding:12px;color:var(--ink);font-size:1.05rem;font-weight:600;cursor:pointer}
 .ditem svg.i{width:22px;height:22px;stroke-width:1.8;color:var(--ink)}
 .ditem:active{background:var(--surface-2)}
 .ditem[aria-current="true"]{background:var(--surface-2)}
-.dlabel{font-size:.9rem;font-weight:700;color:var(--ink);padding:22px 12px 6px}
+.dlabel{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;font-weight:700;color:var(--muted);padding:20px 12px 6px;margin-top:10px;border-top:1px solid var(--line)}
+.dlabel span{font-weight:500}
 .dmembers{display:grid;gap:0}
-.dm{font:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:11px 12px;color:var(--ink);font-size:1rem;cursor:pointer}
+.dm{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:8px 10px;color:var(--ink);font-size:.98rem;font-weight:500;cursor:pointer}
+.dm .av{width:32px;height:32px;font-size:.85rem}
+.dm .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm .st{font-size:.72rem;font-weight:600;display:flex;align-items:center;gap:5px;color:var(--muted);flex:none}
 .dm:active,.dm[aria-current="true"]{background:var(--surface-2)}
 .dm .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .dm .dot.warn{background:var(--warn)}.dm .dot.loan{background:var(--accent)}
@@ -561,7 +571,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='18';
+const APPV='19';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -778,7 +788,7 @@ function eligibility(m){
   const mc=memberCalc(m),cur=curYM(),f=fund(),p=params(cur);const why=[];let from=cur;let pending=false;
   if(m.withdrawMonth)return{now:false,from:null,why:['منسحب من الصندوق'],mc};
   const C=cfg();
-  if(mc.paidBefore<C.minMonths){const left=C.minMonths-mc.paidBefore;why.push(`دافع ${mc.paidBefore} من ${C.minMonths} شهور اشتراك، باقي ${left}`);const d=addM(cur,left);if(idx(d)>idx(from))from=d}
+  if(mc.paidBefore<C.minMonths){const left=C.minMonths-mc.paidBefore;const d=addM(cur,left);why.push(`دافع ${mc.paidBefore} من ${C.minMonths} شهور اشتراك، بيكمّلهم لما يدفع اشتراك ${mLabel(d)}`);if(idx(d)>idx(from))from=d}
   const normal=mc.actives.filter(l=>l.reason!=='emergency');
   normal.forEach(l=>{const k=l.calc;const inst=Number(l.installment)||1;
     const paidNow=k.ps.some(x=>ymOf(x.date)===cur);const first=paidNow?addM(cur,1):cur;const last=addM(first,Math.ceil(k.remaining/inst)-1);
@@ -822,7 +832,7 @@ function vPlan(v){
   list.sort((a,b)=>(b.now-a.now)||((a.when?idx(a.when):1e9)-(b.when?idx(b.when):1e9)));
   h+=`<div class="sec"><h2>متى كل عضو</h2><div class="panel list">${list.map(({m,e,when,now})=>{
     const chip=now?'<span class="chip ok">هلأ</span>':!when?'<span class="chip">منسحب</span>':e.pending&&e.why.length===1&&idx(when)<=idx(curYM())?'<span class="chip warn">بعد ما يدفع المتأخر</span>':`<span class="chip">${esc(mLabel(when))}</span>`;
-    const why=now?'ما في شي بيمنعه':[...e.why,...(when&&ready&&idx(ready)>idx(curYM())&&idx(ready)>idx(e.from||curYM())?[`الصندوق بيصير جاهز ${mLabel(ready)}`]:[])].join(' · ');
+    const why=now?'ما في شي بيمنعه':[...e.why,...(when&&ready&&idx(ready)>idx(curYM())&&idx(ready)>idx(e.from||curYM())?[`بس الصندوق بيوصل ${fmt(C.minFund)} دينار تقريباً ${mLabel(ready)}`]:[])].join(' · ');
     return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${esc(why)}</div></div>${chip}</div>`}).join('')}</div>
    <div class="hint">الموعد تقريبي: إذا الكل ضل يدفع اشتراكه بوقته. إذا العضو سدّ سلفته كاملة أبكر، بيصير مؤهل فوراً. السلفة الطارئة مسموحة حتى لو عليه سلفة.</div></div>`;
   h+=`<details class="fold"><summary><span><h2>قواعد كل سنة</h2><span class="meta">السقف والحد الأدنى بيزيدوا كل سنة</span></span></summary><div style="margin-top:10px">${yearsTable(5)}</div></details>`;
@@ -1248,18 +1258,20 @@ $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 const MENU=[['loans','السلف','الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','القواعد، المزامنة، النسخ الاحتياطية','gear']];
 function openMenu(){
   const th=document.documentElement.dataset.theme||'';
-  const mem=sortedMembers(true).map(m=>{const mc=memberCalc(m);return`<button type="button" class="dm" data-act="member" data-id="${m.id}" aria-current="${S.tab==='member'&&S.mid===m.id}"><span>${esc(m.name)}</span>${mc.missing.length||mc.behind>0?'<span class="dot warn" title="عليه متأخر"></span>':mc.actives.length?'<span class="dot loan" title="عليه سلفة"></span>':''}</button>`}).join('');
+  const ms=sortedMembers(true);const mem=ms.map(m=>{const mc=memberCalc(m);const st=m.withdrawMonth?'<span class="st">منسحب</span>':mc.missing.length||mc.behind>0?'<span class="st" style="color:var(--warn)"><span class="dot warn"></span>متأخر</span>':mc.actives.length?'<span class="st"><span class="dot loan"></span>عليه سلفة</span>':'';return`<button type="button" class="dm" data-act="member" data-id="${m.id}" aria-current="${S.tab==='member'&&S.mid===m.id}">${av(m.id,m.name)}<span class="grow">${esc(m.name)}</span>${st}</button>`}).join('');
   $('#menu').innerHTML=`<div class="mshade" data-act="menuClose"></div><aside class="drawer" role="menu" aria-label="القائمة">
-   <div class="dhead"><b>${esc(cfg().name)}</b><small>${esc($('#hsub').textContent)}</small></div>
+   <div class="dhead"><div class="logo" aria-hidden="true">ص</div><div class="grow"><b>${esc(cfg().name)}</b><small>${esc($('#hsub').textContent)}</small></div></div>
    <nav class="dlist">${MENU.filter(x=>x[0]!=='settings').map(([t,a,,i])=>`<button type="button" class="ditem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}">${icon(i)}<span>${a}</span></button>`).join('')}</nav>
-   ${mem?`<div class="dlabel">الأعضاء</div><div class="dmembers">${mem}</div>`:''}
+   ${mem?`<div class="dlabel">الأعضاء<span>${ms.filter(m=>!m.withdrawMonth).length}</span></div><div class="dmembers">${mem}</div>`:''}
    <div class="dfoot"><button type="button" class="dgear" data-act="tab" data-t="settings" aria-label="الإعدادات" aria-current="${S.tab==='settings'}">${icon('gear')}</button>
     <div class="dtheme" role="group" aria-label="المظهر">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div>
    <div class="dver">نسخة ${APPV}</div>
   </aside>`;
+  clearTimeout(S.menuT);$('#menu').classList.remove('closing');
   $('#menu').hidden=false;document.body.classList.add('menu-open');document.documentElement.classList.add('menu-open');$('#menuBtn').setAttribute('aria-expanded','true');
 }
-function closeMenu(){const m=$('#menu');document.body.classList.remove('menu-open');document.documentElement.classList.remove('menu-open');if(!m||m.hidden)return;m.hidden=true;m.innerHTML='';$('#menuBtn').setAttribute('aria-expanded','false')}
+function closeMenu(){const m=$('#menu');document.body.classList.remove('menu-open');document.documentElement.classList.remove('menu-open');if(!m||m.hidden||m.classList.contains('closing'))return;
+  m.classList.add('closing');clearTimeout(S.menuT);S.menuT=setTimeout(()=>{m.hidden=true;m.innerHTML='';m.classList.remove('closing')},260);$('#menuBtn').setAttribute('aria-expanded','false')}
 function vMore(v){
   const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو بيقدر ياخذ سلفة، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   const th=document.documentElement.dataset.theme||'';
@@ -1276,6 +1288,11 @@ function sheetMore(){
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeSheet();closeMenu();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#ghChip').onclick=()=>{S.tab='settings';render();const el=$('#sync');el&&el.scrollIntoView({block:'start'});ghSync()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeSheet()}});
+/* swipe the menu back toward the edge to close it */
+(()=>{let x0=null,y0=0;const m=$('#menu');
+  m.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  m.addEventListener('touchmove',e=>{if(x0===null)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(dx>60&&Math.abs(dy)<50){x0=null;closeMenu()}},{passive:true});
+  m.addEventListener('touchend',()=>{x0=null},{passive:true});})();
 $('#menuBtn').onclick=()=>{if($('#menu').hidden){closeSheet();openMenu()}else closeMenu()};
 
 /* ---------- laptop version: storage in a chosen folder, or in this browser ---------- */
