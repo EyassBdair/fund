@@ -83,6 +83,7 @@ body.menu-open header,body.menu-open #view,body.menu-open #bnav{transform:transl
 .drawer{position:absolute;top:0;bottom:0;right:0;width:var(--dw);background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 26px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;animation:dIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes dIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
+.qn{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:.95rem;background:var(--accent-soft);color:var(--accent)}
 .dhead{display:flex;align-items:center;gap:12px;padding:0 8px 18px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .dhead .logo{width:44px;height:44px;border-radius:14px;font-size:1.2rem}
 .dhead .grow{display:grid;gap:2px;min-width:0}
@@ -571,7 +572,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='19';
+const APPV='20';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -818,23 +819,48 @@ function fundReady(){
   const need=Math.max(0,C.minFund-f.value,(p.min+p.ceil)-f.cash);
   return need<=0?curYM():addM(curYM(),Math.ceil(need/per))
 }
+function loanQueue(){
+  const C=cfg();const ms=sortedMembers();const cur=curYM();
+  let cash=fund().cash;
+  const loans=arr(S.loans).map(l=>{const k=loanCalc(l);return{mid:l.memberId,rem:k.remaining,inst:Number(l.installment)||1}}).filter(x=>x.rem>0);
+  const holding=ms.filter(m=>loans.some(l=>l.mid===m.id));
+  const paid={};ms.forEach(m=>{paid[m.id]=memberCalc(m).paidBefore});
+  const taken=new Set(holding.map(m=>m.id));const out=[];let ym=cur;
+  for(let i=0;i<120&&taken.size<ms.length;i++){
+    if(i>0){ms.forEach(m=>{if(!(memberCalc(m).subMonths[ym]))cash+=C.fee;paid[m.id]++});
+      loans.forEach(l=>{if(l.rem>0){const a=Math.min(l.inst,l.rem);cash+=a;l.rem-=a}})}
+    const p=params(ym);
+    for(;;){
+      const owed=loans.reduce((a,l)=>a+l.rem,0);
+      if(cash+owed<C.minFund||cash-p.ceil<p.min)break;
+      const next=ms.find(m=>!taken.has(m.id)&&paid[m.id]>=C.minMonths&&(!m.joinMonth||idx(m.joinMonth)<=idx(ym)));
+      if(!next)break;
+      cash-=p.ceil;loans.push({mid:next.id,rem:p.ceil,inst:p.inst});taken.add(next.id);
+      out.push({m:next,ym,amount:p.ceil,inst:p.inst,dur:p.dur,cashAfter:cash});
+    }
+    ym=addM(ym,1);
+  }
+  return{list:out,holding,left:ms.filter(m=>!taken.has(m.id))}
+}
 function vPlan(v){
-  const ms=sortedMembers();const G=fundGate();const C=cfg();const ready=fundReady();
+  const ms=sortedMembers();const G=fundGate();const C=cfg();const ready=fundReady();const Q=loanQueue();
   const act=arr(S.loans).filter(l=>!loanCalc(l).done);const withLoan=new Set(act.map(l=>l.memberId)).size;
   const list=ms.map(m=>{const e=eligibility(m);const when=e.from?(idx(e.from)>idx(ready)?e.from:ready):null;return{m,e,when,now:e.now&&G.possible>0}});
   const canNow=list.filter(x=>x.now).length;const slots=Math.min(G.possible,canNow);
   let h=`<div class="sechead"><h2>مين بيقدر يستلف</h2><span class="meta">حسب المسجّل لحد اليوم</span></div>
    <div class="hero"><div><div class="k">كم عضو بيقدر ياخذ سلفة هلأ</div><div class="big">${slots}<span class="cur">من ${ms.length}</span></div>
-    <div class="hs">${G.possible>0?`الكاش بيكفي ${G.possible} ${plural(G.possible,'سلفة','سلف')} بالسقف`:`الصندوق جاهز للسلف تقريباً ${esc(mLabel(ready))}`}</div></div>
+    <div class="hs">${G.possible>0?`الكاش بيكفي ${G.possible} ${plural(G.possible,'سلفة','سلف')} بالسقف`:Q.list[0]?`أول سلفة متوقعة ${esc(mLabel(Q.list[0].ym))}`:''}</div></div>
     <div class="minis"><div class="mini"><span class="mk">سقف السلفة</span><span class="mv">${N(G.p.ceil)}</span></div><div class="mini"><span class="mk">عندهم سلف هلأ</span><span class="mv">${withLoan}</span></div><div class="mini"><span class="mk">القسط بالسقف</span><span class="mv">${N(G.p.inst)}<small style="font-size:.7rem;opacity:.8"> × ${G.p.dur}</small></span></div></div></div>`;
   if(G.g.length)h+=`<div class="note">ليش لسا ما في سلف: ${G.g.map(esc).join(' · ')}</div>`;
   if(!ms.length){h+='<div class="panel empty">ما في أعضاء لسا</div>';v.innerHTML=h;return}
-  list.sort((a,b)=>(b.now-a.now)||((a.when?idx(a.when):1e9)-(b.when?idx(b.when):1e9)));
-  h+=`<div class="sec"><h2>متى كل عضو</h2><div class="panel list">${list.map(({m,e,when,now})=>{
-    const chip=now?'<span class="chip ok">هلأ</span>':!when?'<span class="chip">منسحب</span>':e.pending&&e.why.length===1&&idx(when)<=idx(curYM())?'<span class="chip warn">بعد ما يدفع المتأخر</span>':`<span class="chip">${esc(mLabel(when))}</span>`;
-    const why=now?'ما في شي بيمنعه':[...e.why,...(when&&ready&&idx(ready)>idx(curYM())&&idx(ready)>idx(e.from||curYM())?[`بس الصندوق بيوصل ${fmt(C.minFund)} دينار تقريباً ${mLabel(ready)}`]:[])].join(' · ');
-    return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${esc(why)}</div></div>${chip}</div>`}).join('')}</div>
-   <div class="hint">الموعد تقريبي: إذا الكل ضل يدفع اشتراكه بوقته. إذا العضو سدّ سلفته كاملة أبكر، بيصير مؤهل فوراً. السلفة الطارئة مسموحة حتى لو عليه سلفة.</div></div>`;
+  let n=0;
+  const qrow=(num,m,chip,meta)=>`<div class="row tap" data-act="member" data-id="${m.id}"><span class="qn">${num}</span><div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${meta}</div></div>${chip}</div>`;
+  h+=`<div class="sec"><div class="sechead"><h2>ترتيب السلف المتوقع</h2><span class="meta">لحد ما ياخذ كل الأعضاء</span></div><div class="panel list">
+   ${Q.holding.map(m=>qrow('✓',m,'<span class="chip ok">عنده سلفة</span>','أخذ سلفة وعم يسدّها')).join('')}
+   ${Q.list.map(x=>{n++;const gap=n>1?idx(x.ym)-idx(Q.list[n-2].ym):0;return qrow(n,x.m,`<span class="chip${idx(x.ym)<=idx(curYM())?' ok':''}">${idx(x.ym)<=idx(curYM())?'هلأ':esc(mLabel(x.ym))}</span>`,`سلفة ${fmt(x.amount)} · قسط ${fmt(x.inst)} بالشهر`)}).join('')}
+   ${Q.left.map(m=>qrow('…',m,'<span class="chip">بعد 10 سنين</span>','ما بيوصل دوره بالحسبة')).join('')}
+  </div>
+  <div class="hint">حسبة تقريبية: كل الأعضاء بيدفعوا اشتراكهم وأقساطهم بوقتها، وكل سلفة بسقف سنتها. الدور حسب ترتيب الأعضاء. إذا حدا أخذ أقل من السقف أو تأخر حدا، بتتغيّر المواعيد.</div></div>`;
   h+=`<details class="fold"><summary><span><h2>قواعد كل سنة</h2><span class="meta">السقف والحد الأدنى بيزيدوا كل سنة</span></span></summary><div style="margin-top:10px">${yearsTable(5)}</div></details>`;
   h+=`<div class="btns"><button class="btn" data-act="exportPlan" ${S.dl?'':'hidden'}>تنزيل المواعيد Excel</button></div>`;
   v.innerHTML=h;
