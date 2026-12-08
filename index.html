@@ -572,7 +572,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='20';
+const APPV='21';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -819,28 +819,29 @@ function fundReady(){
   const need=Math.max(0,C.minFund-f.value,(p.min+p.ceil)-f.cash);
   return need<=0?curYM():addM(curYM(),Math.ceil(need/per))
 }
-function loanQueue(){
-  const C=cfg();const ms=sortedMembers();const cur=curYM();
+function loanQueue(rounds){
+  rounds=rounds||2;const C=cfg();const ms=sortedMembers();const cur=curYM();
   let cash=fund().cash;
   const loans=arr(S.loans).map(l=>{const k=loanCalc(l);return{mid:l.memberId,rem:k.remaining,inst:Number(l.installment)||1}}).filter(x=>x.rem>0);
   const holding=ms.filter(m=>loans.some(l=>l.mid===m.id));
-  const paid={};ms.forEach(m=>{paid[m.id]=memberCalc(m).paidBefore});
-  const taken=new Set(holding.map(m=>m.id));const out=[];let ym=cur;
-  for(let i=0;i<120&&taken.size<ms.length;i++){
+  const paid={},cnt={};ms.forEach(m=>{paid[m.id]=memberCalc(m).paidBefore;cnt[m.id]=holding.includes(m)?1:0});
+  const out=[];let ym=cur;const done=()=>ms.every(m=>cnt[m.id]>=rounds);
+  for(let i=0;i<180&&!done();i++){
     if(i>0){ms.forEach(m=>{if(!(memberCalc(m).subMonths[ym]))cash+=C.fee;paid[m.id]++});
       loans.forEach(l=>{if(l.rem>0){const a=Math.min(l.inst,l.rem);cash+=a;l.rem-=a}})}
     const p=params(ym);
     for(;;){
       const owed=loans.reduce((a,l)=>a+l.rem,0);
       if(cash+owed<C.minFund||cash-p.ceil<p.min)break;
-      const next=ms.find(m=>!taken.has(m.id)&&paid[m.id]>=C.minMonths&&(!m.joinMonth||idx(m.joinMonth)<=idx(ym)));
-      if(!next)break;
-      cash-=p.ceil;loans.push({mid:next.id,rem:p.ceil,inst:p.inst});taken.add(next.id);
-      out.push({m:next,ym,amount:p.ceil,inst:p.inst,dur:p.dur,cashAfter:cash});
+      const ready=ms.filter(m=>cnt[m.id]<rounds&&paid[m.id]>=C.minMonths&&(!m.joinMonth||idx(m.joinMonth)<=idx(ym))&&!loans.some(l=>l.mid===m.id&&l.rem>0));
+      if(!ready.length)break;
+      const next=ready.sort((a,b)=>cnt[a.id]-cnt[b.id]||ms.indexOf(a)-ms.indexOf(b))[0];
+      cash-=p.ceil;loans.push({mid:next.id,rem:p.ceil,inst:p.inst});cnt[next.id]++;
+      out.push({m:next,ym,amount:p.ceil,inst:p.inst,dur:Math.ceil(p.ceil/p.inst),end:addM(ym,Math.ceil(p.ceil/p.inst)),round:cnt[next.id],cashAfter:cash});
     }
     ym=addM(ym,1);
   }
-  return{list:out,holding,left:ms.filter(m=>!taken.has(m.id))}
+  return{list:out,holding,left:ms.filter(m=>cnt[m.id]<1),rounds}
 }
 function vPlan(v){
   const ms=sortedMembers();const G=fundGate();const C=cfg();const ready=fundReady();const Q=loanQueue();
@@ -853,14 +854,23 @@ function vPlan(v){
     <div class="minis"><div class="mini"><span class="mk">سقف السلفة</span><span class="mv">${N(G.p.ceil)}</span></div><div class="mini"><span class="mk">عندهم سلف هلأ</span><span class="mv">${withLoan}</span></div><div class="mini"><span class="mk">القسط بالسقف</span><span class="mv">${N(G.p.inst)}<small style="font-size:.7rem;opacity:.8"> × ${G.p.dur}</small></span></div></div></div>`;
   if(G.g.length)h+=`<div class="note">ليش لسا ما في سلف: ${G.g.map(esc).join(' · ')}</div>`;
   if(!ms.length){h+='<div class="panel empty">ما في أعضاء لسا</div>';v.innerHTML=h;return}
+  const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+  const RND=['الدور الأول','الدور الثاني','الدور الثالث'];const ORDM=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+  const ml=ym=>`${esc(mLabel(ym))} <span class="num" style="opacity:.7">(${Number(ym.slice(5))})</span>`;
+  const qrow=(num,m,title,line1,line2,now)=>`<div class="row tap" data-act="member" data-id="${m.id}"><span class="qn">${num}</span><div class="grow"><h3>${title}</h3><div class="meta" style="color:var(--ink);font-weight:600">${line1}</div>${line2?`<div class="meta">${line2}</div>`:''}</div>${now?'<span class="chip ok">هلأ</span>':''}</div>`;
   let n=0;
-  const qrow=(num,m,chip,meta)=>`<div class="row tap" data-act="member" data-id="${m.id}"><span class="qn">${num}</span><div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${meta}</div></div>${chip}</div>`;
-  h+=`<div class="sec"><div class="sechead"><h2>ترتيب السلف المتوقع</h2><span class="meta">لحد ما ياخذ كل الأعضاء</span></div><div class="panel list">
-   ${Q.holding.map(m=>qrow('✓',m,'<span class="chip ok">عنده سلفة</span>','أخذ سلفة وعم يسدّها')).join('')}
-   ${Q.list.map(x=>{n++;const gap=n>1?idx(x.ym)-idx(Q.list[n-2].ym):0;return qrow(n,x.m,`<span class="chip${idx(x.ym)<=idx(curYM())?' ok':''}">${idx(x.ym)<=idx(curYM())?'هلأ':esc(mLabel(x.ym))}</span>`,`سلفة ${fmt(x.amount)} · قسط ${fmt(x.inst)} بالشهر`)}).join('')}
-   ${Q.left.map(m=>qrow('…',m,'<span class="chip">بعد 10 سنين</span>','ما بيوصل دوره بالحسبة')).join('')}
-  </div>
-  <div class="hint">حسبة تقريبية: كل الأعضاء بيدفعوا اشتراكهم وأقساطهم بوقتها، وكل سلفة بسقف سنتها. الدور حسب ترتيب الأعضاء. إذا حدا أخذ أقل من السقف أو تأخر حدا، بتتغيّر المواعيد.</div></div>`;
+  for(let r=1;r<=Q.rounds;r++){
+    const xs=Q.list.filter(x=>x.round===r);const hold=r===1?Q.holding:[];
+    if(!xs.length&&!hold.length)continue;
+    h+=`<div class="sec"><div class="sechead"><h2>${RND[r-1]||'الدور '+r}</h2><span class="meta">${r===1?'أول سلفة لكل عضو':'بعد ما يسدّ سلفته اللي قبل'}</span></div><div class="panel list">
+     ${hold.map(m=>qrow('✓',m,`العضو ${ORDM[hold.indexOf(m)]} · ${esc(m.name)}`,'عنده سلفة هلأ وعم يسدّها','')).join('')}
+     ${xs.map((x,pos)=>{n++;pos+=hold.length;const now=idx(x.ym)<=idx(curYM());return qrow(n,x.m,`العضو ${ORDM[pos]||pos+1} · ${esc(x.m.name)}`,`${now?'هلأ':ml(x.ym)} · ${fmt(x.amount)} دينار`,`قسط ${fmt(x.inst)} × ${x.dur} · بتخلص ${ml(x.end)}`,now)}).join('')}
+    </div></div>`;
+  }
+  if(Q.left.length)h+=`<div class="note">ما بيوصل دورهم بالحسبة: ${Q.left.map(m=>esc(m.name)).join('، ')}</div>`;
+  if(Q.list.length>1){const g=Q.list.slice(1).map((x,i)=>idx(x.ym)-idx(Q.list[i].ym));const avg=Math.round(g.reduce((a,b)=>a+b,0)/g.length);
+    h+=`<div class="panel list"><div class="row"><div class="grow"><h3>كل كم شهر بتطلع سلفة</h3><div class="meta">بالمعدل حسب الحسبة</div></div><span class="amt">${avg} ${plural(avg,'شهر','شهور')}</span></div>${(()=>{const a=Q.list.find(x=>x.round===1),b=Q.list.find(x=>x.round===2&&a&&x.m.id===a.m.id);return b?`<div class="row"><div class="grow"><h3>العضو الأول بياخذ سلفته الثانية</h3><div class="meta">${esc(a.m.name)}، بعد ما يخلّص الأولى</div></div><span class="amt" style="font-size:.9rem">${ml(b.ym)}</span></div>`:''})()}</div>`}
+  h+=`<div class="hint">حسبة تقريبية: كل الأعضاء بيدفعوا اشتراكهم وأقساطهم بوقتها، وكل سلفة بسقف سنتها. الدور حسب ترتيب الأعضاء، واللي أخذ أقل بيكون قبل. العضو بياخذ سلفة جديدة بعد ما يسدّ اللي قبلها. إذا حدا أخذ أقل من السقف أو تأخر، بتتغيّر المواعيد.</div>`;
   h+=`<details class="fold"><summary><span><h2>قواعد كل سنة</h2><span class="meta">السقف والحد الأدنى بيزيدوا كل سنة</span></span></summary><div style="margin-top:10px">${yearsTable(5)}</div></details>`;
   h+=`<div class="btns"><button class="btn" data-act="exportPlan" ${S.dl?'':'hidden'}>تنزيل المواعيد Excel</button></div>`;
   v.innerHTML=h;
