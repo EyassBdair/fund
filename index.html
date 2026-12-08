@@ -506,7 +506,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='12';
+const APPV='13';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -1411,7 +1411,8 @@ async function ghUnlink(){GH.cfg=null;clearTimeout(GH.timer);await kvSet(GHK.cfg
 const GHS={ok:['ok','محفوظ على GitHub'],dirty:['warn','في تعديلات لسا ما انرفعت'],syncing:['','جاري المزامنة…'],offline:['warn','بدون نت'],auth:['bad','خلل بمفتاح GitHub'],error:['bad','خلل بالمزامنة']};
 function ghLabel(){const s=GHS[GH.state];if(!s)return['',''];if(GH.state==='offline')return['warn',ghDirty()?'بدون نت · في تعديلات ما انرفعت':'بدون نت · كل شي مرفوع'];return s}
 function ghSet(state,msg){GH.state=state;GH.msg=msg||'';ghChip();const el=$('#ghBox');if(el)el.innerHTML=ghBoxHtml()}
-function ghChip(){const el=$('#ghChip');if(!el)return;if(GH.state==='off'||S.gate){el.hidden=true;return}
+/* header shows sync only when something needs the user (bad key, upload failing); normal status lives in settings */
+function ghChip(){const el=$('#ghChip');if(!el)return;if(S.gate||!['auth','error'].includes(GH.state)){el.hidden=true;return}
   const [cls,t]=ghLabel();el.hidden=false;el.className='chip gh '+cls;el.textContent='● '+t}
 function ghBoxHtml(){
   if(!GH.cfg)return `<div>اربط الصندوق بـ repo خاص على GitHub: كل تعديل بينحفظ عالجهاز وبينرفع لحاله، وكل حفظة بتصير نسخة بتقدر ترجعلها. ونفس البيانات بتفتحها من التلفون والكمبيوتر.</div>
