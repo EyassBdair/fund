@@ -19,7 +19,7 @@
   --accent:#17694f; --accent-ink:#ffffff; --accent-soft:#e0f1e9;
   --hero-a:#1f7a5c; --hero-b:#0e4d3a; --hero-ink:#ffffff;
   --warn:#9a5b06; --warn-soft:#fdf1dc; --bad:#b42318; --bad-soft:#fde8e6; --ok:#17694f; --ok-soft:#e0f1e9;
-  --blue:#2457a6; --blue-soft:#e6eefb;
+  --blue:#2457a6; --blue-soft:#e6eefb; --chart-2:#b7dccc;
   --shadow:0 1px 2px rgba(19,32,26,.05),0 6px 20px -10px rgba(19,32,26,.14);
   --bar:rgba(255,255,255,.86);
   --av-l:92%; --av-c:32%; --av-s:50%;
@@ -32,7 +32,7 @@
   --accent:#52b791; --accent-ink:#06120d; --accent-soft:#17302a;
   --hero-a:#1d6a51; --hero-b:#103c2f; --hero-ink:#ecfff7;
   --warn:#e8b45a; --warn-soft:#33270f; --bad:#f08a80; --bad-soft:#3a1a17; --ok:#52b791; --ok-soft:#17302a;
-  --blue:#8fb4f0; --blue-soft:#18243a;
+  --blue:#8fb4f0; --blue-soft:#18243a; --chart-2:#2b4c40;
   --shadow:0 1px 2px rgba(0,0,0,.35);
   --bar:rgba(20,29,25,.88);
   --av-l:22%; --av-c:78%; --av-s:35%;
@@ -42,7 +42,7 @@
   --accent:#52b791; --accent-ink:#06120d; --accent-soft:#17302a;
   --hero-a:#1d6a51; --hero-b:#103c2f; --hero-ink:#ecfff7;
   --warn:#e8b45a; --warn-soft:#33270f; --bad:#f08a80; --bad-soft:#3a1a17; --ok:#52b791; --ok-soft:#17302a;
-  --blue:#8fb4f0; --blue-soft:#18243a;
+  --blue:#8fb4f0; --blue-soft:#18243a; --chart-2:#2b4c40;
   --shadow:0 1px 2px rgba(0,0,0,.35);
   --bar:rgba(20,29,25,.88);
   --av-l:22%; --av-c:78%; --av-s:35%;
@@ -91,7 +91,6 @@ h3{font-size:.95rem;margin:0;font-weight:600}
 
 /* hero summary card */
 .hero{background:linear-gradient(140deg,var(--hero-a),var(--hero-b));color:var(--hero-ink);border-radius:20px;padding:18px 18px 14px;display:grid;gap:14px;box-shadow:0 10px 30px -14px rgba(14,77,58,.55);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.06);inset:-90px auto auto -60px;pointer-events:none}
 .hero .k{font-size:.85rem;opacity:.85}
 .hero .big{font-size:2.5rem;font-weight:700;line-height:1.05;letter-spacing:-.5px}
 .hero .cur{font-size:.95rem;font-weight:500;opacity:.8;margin-inline-start:6px}
@@ -132,12 +131,11 @@ h3{font-size:.95rem;margin:0;font-weight:600}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 
 /* avatars and type icons */
-.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:1rem;background:hsl(var(--h) var(--av-s) var(--av-l));color:hsl(var(--h) 45% var(--av-c))}
-.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:1rem;background:var(--accent-soft);color:var(--accent)}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
 .ic svg.i{width:20px;height:20px}
-.ic.inst,.ic.settle{background:var(--blue-soft);color:var(--blue)}
-.ic.out{background:var(--bad-soft);color:var(--bad)}
-.ic.warn{background:var(--warn-soft);color:var(--warn)}
+.ic.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.ic.good{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 
 /* buttons */
 .btn{font:inherit;font-weight:600;font-size:.88rem;border-radius:12px;padding:8px 14px;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -194,6 +192,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 .tree{display:grid;gap:4px;font-size:.86rem;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto}
 .tree div{white-space:nowrap}
 .menu .row{padding-block:14px}
+.mswitch{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.mswitch h2{font-size:1.15rem}
+.mswitch .btn{width:44px;height:44px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:middle;margin-inline:6px 3px}
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary>span{display:grid}
+.fold summary::after{content:"";width:8px;height:8px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);opacity:.6;flex:none}
+.fold[open] summary::after{transform:rotate(135deg)}
+.fold .panel{box-shadow:none}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 </style>
 
@@ -445,7 +454,7 @@ function render(){
   if(!S.db&&S.dbChecked&&!S.local){$('#hsub').textContent='التخزين مش متاح بهالعرض';}
   else if(loading){$('#hsub').textContent='جاري التحميل…';}
   else{const f=fund();$('#hsub').innerHTML=(S.canWrite?'':'<span class="chip">عرض فقط</span> ')+(c.start?`السنة ${f.p.year} · ${esc(mLabel(curYM()))}`:'حدد شهر بداية الصندوق من الإعدادات');}
-  $('#fab').hidden=!S.db||!S.canWrite||!sortedMembers().length;
+  $('#fab').hidden=!S.db||!S.canWrite||!sortedMembers().length||['settings','plan'].includes(S.tab);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
   const v=$('#view');
   if(!S.db&&S.dbChecked&&!S.local){v.innerHTML=`<div class="panel empty"><h3>التخزين مش متاح</h3><div>افتح الصفحة من حسابك على Claude عشان تقدر تشوف وتسجل البيانات.</div></div>`;return}
@@ -463,47 +472,47 @@ function loanLine(l,remaining,endYM,paid){
    <div class="meta">سلفة ${fmt(l.amount)} · قسط ${fmt(l.installment)} · بتخلص ${esc(mLabel(endYM))}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
    <div class="end"><span class="amt">${N(remaining)}</span><span class="meta">ضايل</span></div></div>`
 }
+/* summary: only what needs a look today. Details live in their own tabs. */
 function vDash(v){
-  const c=cfg(),f=fund(),p=f.p;const ms=sortedMembers();
+  const c=cfg(),f=fund();const ms=sortedMembers();
   let h='';
   if(!c.start)h+=`<div class="note">ما حددت شهر بداية الصندوق. <button class="btn sm w" data-act="tab" data-t="settings">حدده من الإعدادات</button></div>`;
   if(!ms.length)h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ابدأ بإضافة الأعضاء، وبعدها سجّل دفعات الاشتراك كل شهر.</div><button class="btn pri w" data-act="addMember">+ إضافة عضو</button></div>`;
-  h+=hero('الكاش بالصندوق',f.cash,`${f.activeLoans} ${plural(f.activeLoans,'سلفة شغالة','سلف شغالة')} · الكاش بيكفي ${f.possible} ${plural(f.possible,'سلفة','سلف')} بالسقف`,
-    [['قيمة الصندوق',f.value],['سلف مع الأعضاء',f.outstanding],['متاح للسلف',Math.max(0,f.avail)]]);
+  h+=hero('الكاش بالصندوق',f.cash,'',[['قيمة الصندوق',f.value],['مع الأعضاء',f.outstanding],['متاح للسلف',Math.max(0,f.avail)]]);
   const ser=monthSeries();const cm=ser[ser.length-1];
-  if(cm)h+=`<div class="sec"><div class="sechead"><h2>${mLabel(cm.ym)}</h2><div class="btns"><button class="btn sm" data-act="openMonth" data-ym="${cm.ym}">الكشف</button><button class="btn sm" data-act="exportAll" ${S.dl?'':'hidden'}>Excel</button></div></div>
-   <div class="panel list">
-    <div class="row"><span class="ic">${icon('in')}</span><div class="grow"><h3>دخل الشهر</h3><div class="meta">اشتراكات ${fmt(cm.subs)} · أقساط ${fmt(cm.inst)}</div></div><span class="amt">${N(cm.inn)}</span></div>
-    <div class="row"><span class="ic out">${icon('out')}</span><div class="grow"><h3>سلف طلعت</h3><div class="meta">${cm.nl?cm.nl+' '+plural(cm.nl,'سلفة','سلف'):'ما طلعت سلف'}</div></div><span class="amt">${N(cm.lout)}</span></div>
-    <div class="row tap" data-act="openMonth" data-ym="${cm.ym}"><span class="ic ${cm.unpaid?'warn':''}">${icon(cm.unpaid?'alert':'check')}</span><div class="grow"><h3>اشتراك الشهر</h3><div class="meta">${cm.unpaid?`${cm.unpaid} ${plural(cm.unpaid,'عضو ما دفع','أعضاء ما دفعوا')}`:'الكل دفع'}</div></div><span class="${cm.unpaid?'chip warn':'chip ok'}">${cm.unpaid?'ناقص '+cm.unpaid:'تمام'}</span></div>
-   </div></div>`;
-  if(cm)h+=positionBlock(cm.ym,'وضع الصندوق هلأ');
-  if(ser.length>1)h+=`<div class="sec"><div class="sechead"><h2>شهر بشهر</h2><span class="meta"><span style="color:var(--accent)">■</span> الكاش · <span style="color:var(--accent-soft);filter:brightness(.9)">■</span> قيمة الصندوق</span></div>
-   <div class="panel" style="padding:12px 10px 4px">${chartSvg(ser)}</div>
-   <div class="panel tblwrap"><table><thead><tr><th>الشهر</th><th>الداخل</th><th>سلف طلعت</th><th>الحد الأدنى</th><th>المفروض</th><th>الموجود</th><th>الفرق</th><th>سلف شغالة</th><th>ضايل عالأعضاء</th><th>ما دفعوا</th></tr></thead><tbody>
-   ${ser.slice().reverse().map(m=>`<tr class="tap${m.ym===curYM()?' cur':''}" data-act="openMonth" data-ym="${m.ym}" style="cursor:pointer"><td>${mLabel(m.ym)}</td><td>${N(m.inn)}</td><td>${m.lout?N(m.lout):'—'}</td><td>${N(m.min)}</td><td>${N(m.expected)}</td><td><b>${N(m.cash)}</b></td><td>${diffChip(m.diff)}</td><td>${m.nActive}</td><td>${N(m.owed)}</td><td>${m.unpaid?`<span class="chip warn">${m.unpaid}</span>`:'<span class="chip ok">0</span>'}</td></tr>`).join('')}
-   </tbody></table></div></div>`;
-  h+=`<div class="sec"><div class="sechead"><h2>قواعد السنة ${p.year}</h2><span class="meta">من ${mLabel(p.start)} · <button class="btn sm" data-act="tab" data-t="plan">مواعيد السلف</button></span></div>
-   <div class="panel pad"><dl class="kv">
-    <dt>الحد الأدنى</dt><dd>${N(p.min)} دينار</dd>
-    <dt>سقف السلفة</dt><dd>${N(p.ceil)} دينار</dd>
-    <dt>القسط بالسقف</dt><dd>${N(p.inst)} × ${p.dur} شهر</dd>
-    <dt>دفعة المستلف</dt><dd>${N(c.fee+p.inst)} بالشهر (اشتراك + قسط)</dd>
-    <dt>السنة الجاية</dt><dd>حد أدنى ${N(yearRules(p.year+1).min)} · سقف ${N(yearRules(p.year+1).ceil)} (من ${mLabel(yearRules(p.year+1).start)})</dd>
-   </dl></div></div>`;
-  // who can borrow
-  if(ms.length){
-    const EL=ms.map(m=>({m,e:eligibility(m)}));const rows=EL.map(x=>eligRow(x.m,x.e)).join('');const elig=EL.filter(x=>x.e.now).length;
-    h+=`<div class="sec"><div class="sechead"><h2>مين بيقدر يستلف هلأ</h2><span class="meta">${elig} مؤهلين · الكاش بيكفي ${f.possible}</span></div>
-     ${f.value<c.minFund?`<div class="note">ممنوع أي سلفة لحد ما يوصل الصندوق ${fmt(c.minFund)} دينار. باقي ${N(c.minFund-f.value)}.</div>`:''}
-     <div class="panel list">${rows}</div></div>`;
-    // arrears
-    const late=ms.map(m=>({m,mc:memberCalc(m)})).filter(x=>x.mc.missing.length||x.mc.behind>0);
-    h+=`<div class="sec"><div class="sechead"><h2>متأخرات</h2>${late.length?`<span class="meta">${late.length} ${plural(late.length,'عضو','أعضاء')}</span>`:''}</div><div class="panel list">${late.length?late.map(({m,mc})=>`<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="chips">${mc.missing.length?`<span class="chip warn">${mc.missing.length} ${plural(mc.missing.length,'اشتراك','اشتراكات')}</span>`:''}${mc.behind>0?`<span class="chip bad">قسط متأخر ${fmt(mc.behind)}</span>`:''}</div></div><div class="end"><span class="amt neg">${N(mc.missing.length*c.fee+mc.behind)}</span><span class="meta">عليه</span></div></div>`).join(''):`<div class="empty">${icon('check')}<div>كل الأعضاء مسددين لحد هلأ</div></div>`}</div></div>`;
+  if(cm){
+    const unpaidNames=stmtData(cm.ym).rows.filter(r=>!r.subFor).map(r=>r.m.name);
+    h+=`<div class="sec"><div class="sechead"><h2>${mLabel(cm.ym)}</h2><button class="btn ghost sm" data-act="openMonth" data-ym="${cm.ym}">الكشف الكامل</button></div>
+     <div class="panel list">
+      <div class="row"><span class="ic">${icon('in')}</span><div class="grow"><h3>دخل الشهر</h3><div class="meta">اشتراكات ${fmt(cm.subs)} · أقساط ${fmt(cm.inst)}</div></div><span class="amt">${N(cm.inn)}</span></div>
+      <div class="row"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلف طلعت</h3><div class="meta">${cm.nl?cm.nl+' '+plural(cm.nl,'سلفة','سلف'):'ولا سلفة'}</div></div><span class="amt">${N(cm.lout)}</span></div>
+      <div class="row tap" data-act="openMonth" data-ym="${cm.ym}"><span class="ic ${unpaidNames.length?'warn':'good'}">${icon(unpaidNames.length?'alert':'check')}</span><div class="grow"><h3>${unpaidNames.length?`${unpaidNames.length} ما ${plural(unpaidNames.length,'دفع','دفعوا')} اشتراك الشهر`:'الكل دفع اشتراك الشهر'}</h3>${unpaidNames.length?`<div class="meta">${esc(unpaidNames.slice(0,3).join('، '))}${unpaidNames.length>3?' وغيرهم':''}</div>`:''}</div></div>
+     </div></div>`;
   }
+  if(ms.length){
+    const late=ms.map(m=>({m,mc:memberCalc(m)})).filter(x=>x.mc.missing.length||x.mc.behind>0);
+    if(late.length)h+=`<div class="sec"><div class="sechead"><h2>بدها متابعة</h2><span class="meta">${late.length} ${plural(late.length,'عضو','أعضاء')}</span></div><div class="panel list">${late.map(({m,mc})=>`<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${[mc.missing.length?`${mc.missing.length} ${plural(mc.missing.length,'اشتراك متأخر','اشتراكات متأخرة')}`:'',mc.behind>0?`قسط متأخر ${fmt(mc.behind)}`:''].filter(Boolean).join(' · ')}</div></div><div class="end"><span class="amt neg">${N(mc.missing.length*c.fee+mc.behind)}</span><span class="meta">عليه</span></div></div>`).join('')}</div></div>`;
+  }
+  const act=arr(S.loans).map(l=>({l,k:loanCalc(l)})).filter(x=>!x.k.done).sort((a,b)=>a.l.date<b.l.date?-1:1);
+  if(act.length)h+=`<div class="sec"><div class="sechead"><h2>سلف شغالة</h2>${act.length>3?`<button class="btn ghost sm" data-act="tab" data-t="loans">كلها (${act.length})</button>`:''}</div><div class="panel list">${act.slice(0,3).map(x=>loanLine(x.l,x.k.remaining,x.k.endYM,x.k.paid)).join('')}</div></div>`;
   v.innerHTML=h;
 }
-
+/* every month in one place (lives under the monthly statement) */
+function monthsBlock(ser){
+  if(ser.length<2)return '';
+  return `<div class="sec"><div class="sechead"><h2>كل الشهور</h2><span class="meta"><span class="dot" style="background:var(--accent)"></span> الكاش <span class="dot" style="background:var(--chart-2)"></span> قيمة الصندوق</span></div>
+   <div class="panel" style="padding:12px 10px 4px">${chartSvg(ser)}</div>
+   <div class="panel tblwrap"><table><thead><tr><th>الشهر</th><th>الداخل</th><th>سلف طلعت</th><th>الموجود</th><th>المفروض</th><th>الفرق</th><th>مع الأعضاء</th><th>ما دفعوا</th></tr></thead><tbody>
+   ${ser.slice().reverse().map(m=>`<tr class="tap${m.ym===curYM()?' cur':''}" data-act="openMonth" data-ym="${m.ym}" style="cursor:pointer"><td>${mLabel(m.ym)}</td><td>${N(m.inn)}</td><td>${m.lout?N(m.lout):'—'}</td><td><b>${N(m.cash)}</b></td><td>${N(m.expected)}</td><td>${diffChip(m.diff)}</td><td>${N(m.owed)}</td><td>${m.unpaid?`<span class="chip warn">${m.unpaid}</span>`:'—'}</td></tr>`).join('')}
+   </tbody></table></div></div>`
+}
+function memberStatus(m,mc){
+  if(m.withdrawMonth)return '<span class="chip">منسحب</span>';
+  if(mc.behind>0)return `<span class="chip bad">قسط متأخر ${fmt(mc.behind)}</span>`;
+  if(mc.missing.length)return `<span class="chip warn">متأخر ${mc.missing.length} ${plural(mc.missing.length,'شهر','شهور')}</span>`;
+  if(mc.actives.length)return `<span class="chip">عليه سلفة · ضايل ${fmt(mc.owed)}</span>`;
+  return ''
+}
 function memberChips(m,mc){
   const c=cfg();let ch='';
   if(m.withdrawMonth)ch+=`<span class="chip">منسحب</span>`;
@@ -517,16 +526,16 @@ function vMembers(v){
   const all=sortedMembers(true);
   let h=`<div class="sechead"><h2>الأعضاء (${sortedMembers().length})</h2><button class="btn pri w" data-act="addMember">+ إضافة عضو</button></div>`;
   if(!all.length){h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ضيف الأعضاء الخمسة، وكل عضو جديد بعدين.</div></div>`;v.innerHTML=h;return}
-  h+=`<div class="panel list">${all.map(m=>{const mc=memberCalc(m);return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${mc.paidCount} ${plural(mc.paidCount,'شهر مدفوع','شهور مدفوعة')}</div><div class="chips">${memberChips(m,mc)}</div></div><div class="end"><span class="amt">${N(mc.subTotal)}</span><span class="meta">اشتراكات</span></div></div>`}).join('')}</div>`;
+  h+=`<div class="panel list">${all.map(m=>{const mc=memberCalc(m);return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${mc.paidCount} ${plural(mc.paidCount,'شهر مدفوع','شهور مدفوعة')}</div>${(s=>s?`<div class="chips">${s}</div>`:'')(memberStatus(m,mc))}</div><div class="end"><span class="amt">${N(mc.subTotal)}</span><span class="meta">اشتراكات</span></div></div>`}).join('')}</div>`;
   v.innerHTML=h;
 }
 
 function loanRow(l){
   const k=l.calc||loanCalc(l);const pct=Math.min(100,Math.round(k.paid/Number(l.amount)*100))||0;
   return `<div class="row tap" data-act="loan" data-id="${l.id}">${av(l.memberId,mName(l.memberId))}<div class="grow"><h3>${esc(mName(l.memberId))}</h3>
-   <div class="meta">سلفة ${fmt(l.amount)} · ${dLabel(l.date)} · قسط ${fmt(l.installment)}</div>
-   <div class="bar"><i style="width:${pct}%"></i></div>
-   <div class="chips">${k.done?'<span class="chip ok">مسددة</span>':`<span class="chip">آخر قسط ${esc(mLabel(k.endYM))}</span>`}${k.behind>0&&!k.done?`<span class="chip bad">متأخر ${fmt(k.behind)}</span>`:''}${l.reason==='emergency'?'<span class="chip warn">طارئة</span>':''}</div></div>
+   <div class="meta">سلفة ${fmt(l.amount)} · قسط ${fmt(l.installment)} · ${k.done?'انسدت':'آخر قسط '+esc(mLabel(k.endYM))}${l.reason==='emergency'?' · طارئة':''}</div>
+   ${k.done?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}
+   ${k.behind>0&&!k.done?`<div class="chips"><span class="chip bad">متأخر ${fmt(k.behind)}</span></div>`:''}</div>
    <div class="end"><span class="amt">${k.done?N(l.amount):N(k.remaining)}</span><span class="meta">${k.done?'انسدت':'ضايل'}</span></div></div>`
 }
 function vLoans(v){
@@ -541,14 +550,16 @@ function vLoans(v){
 const typeLabel={sub:'اشتراك',inst:'قسط',settle:'سداد سلفة'};
 function payRow(p){
   const t=p.type==='sub'?'in':p.type;
-  return `<div class="row tap" data-act="editPay" data-id="${p.id}"><span class="ic ${t}">${icon(p.type==='sub'?'in':p.type==='settle'?'check':'inst')}</span><div class="grow"><h3>${esc(mName(p.memberId))}</h3><div class="meta">${typeLabel[p.type]||p.type}${p.type==='sub'&&p.month?' عن '+esc(mLabel(p.month)):''} · ${dLabel(p.date)}${p.note?' · '+esc(p.note):''}</div></div><span class="amt">${N(p.amount)}</span></div>`
+  return `<div class="row tap" data-act="editPay" data-id="${p.id}"><span class="ic ${t}">${icon(p.type==='sub'?'in':p.type==='settle'?'check':'inst')}</span><div class="grow"><h3>${esc(mName(p.memberId))}</h3><div class="meta">${typeLabel[p.type]||p.type}${p.type==='sub'&&p.month?' '+esc(p.month.slice(0,4)===String(p.date).slice(0,4)?MN[Number(p.month.slice(5))-1]:mLabel(p.month)):''} · <span class="num">${String(p.date).slice(8)}/${String(p.date).slice(5,7)}</span>${p.note?' · '+esc(p.note):''}</div></div><span class="amt">${N(p.amount)}</span></div>`
 }
 function vPays(v){
   let ps=arr(S.payments).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.createdAt).localeCompare(String(a.createdAt)));
   if(S.payFilter)ps=ps.filter(p=>p.memberId===S.payFilter);
   const opts=sortedMembers(true).map(m=>`<option value="${m.id}" ${S.payFilter===m.id?'selected':''}>${esc(m.name)}</option>`).join('');
   let h=`<div class="sechead"><h2>الدفعات</h2><div class="btns"><select id="payFilter" style="width:auto"><option value="">كل الأعضاء</option>${opts}</select><button class="btn" data-act="exportAll" ${S.dl?'':'hidden'}>تنزيل Excel</button></div></div>`;
-  h+=`<div class="panel list">${ps.length?ps.slice(0,400).map(payRow).join(''):'<div class="empty">ما في دفعات مسجلة. سجّل أول دفعة من زر "تسجيل دفعة".</div>'}</div>`;
+  if(!ps.length)h+='<div class="panel empty">ما في دفعات مسجلة. سجّل أول دفعة من زر "تسجيل دفعة".</div>';
+  const groups=[];ps.slice(0,400).forEach(p=>{const ym=ymOf(p.date);let g=groups[groups.length-1];if(!g||g.ym!==ym){g={ym,ps:[]};groups.push(g)}g.ps.push(p)});
+  h+=groups.map(g=>`<div class="sec"><div class="sechead"><h2>${mLabel(g.ym)}</h2><span class="meta">${g.ps.length} ${plural(g.ps.length,'دفعة','دفعات')} · <span class="num">${fmt(g.ps.reduce((s,p)=>s+Number(p.amount||0),0))}</span> دينار</span></div><div class="panel list">${g.ps.map(payRow).join('')}</div></div>`).join('');
   v.innerHTML=h;
   $('#payFilter').onchange=e=>{S.payFilter=e.target.value;render()};
 }
@@ -568,7 +579,7 @@ function stmtData(ym){
 }
 function diffChip(d){return Math.abs(d)<0.005?'<span class="chip ok">مطابق</span>':d<0?`<span class="chip bad">ناقص ${fmt(-d)}</span>`:`<span class="chip ok">زايد ${fmt(d)}</span>`}
 function valueCash(ym){const end=`${ym}-31`;return arr(S.payments).filter(p=>p.date<=end).reduce((a,p)=>a+Number(p.amount||0),0)-arr(S.loans).filter(l=>l.date<=end).reduce((a,l)=>a+Number(l.amount||0),0)}
-function positionBlock(ym,title){
+function positionBlock(ym,title,noLoans){
   const cash=valueCash(ym),exp=expectedCashAt(ym),p=params(ym),al=loansAt(ym);const d=cash-exp;const owed=al.reduce((a,x)=>a+x.remaining,0);
   return `<div class="sec pos"><div class="sechead"><h2>${title}</h2></div>
    <div class="panel list">
@@ -577,25 +588,28 @@ function positionBlock(ym,title){
     <div class="row"><div class="grow"><b>الموجود فعلياً</b></div><span class="amt" data-k="cash" style="font-size:1.1rem">${N(cash)}</span></div>
     <div class="row"><div class="grow">الفرق<div class="meta">${d<-0.005?'متأخرات ما اندفعت':d>0.005?'مدفوع مقدّماً أو سداد مبكر':'كل إشي مدفوع'}</div></div>${diffChip(d)}</div>
     <div class="row"><div class="grow">فوق الحد الأدنى (متاح للسلف)</div><span class="amt" style="color:${cash-p.min<0?'var(--bad)':'inherit'}">${N(cash-p.min)}</span></div>
-   </div></div>
+   </div></div>${noLoans?'':`
    <div class="sec"><div class="sechead"><h2>سلف شغالة (${al.length})</h2><span class="meta">ضايل عالأعضاء ${N(owed)}</span></div>
-   <div class="panel list">${al.length?al.map(x=>loanLine(x.l,x.remaining,addM(ymOf(x.l.date),Math.ceil(x.l.amount/x.l.installment)),x.paid)).join(''):'<div class="empty">ما في سلف شغالة</div>'}</div></div>`
+   <div class="panel list">${al.length?al.map(x=>loanLine(x.l,x.remaining,addM(ymOf(x.l.date),Math.ceil(x.l.amount/x.l.installment)),x.paid)).join(''):'<div class="empty">ما في سلف شغالة</div>'}</div></div>`}`
 }
 function vStmt(v){
   const ym=S.stmtMonth||curYM();const d=stmtData(ym);
   const unpaid=d.rows.filter(r=>!r.subFor).length;
-  let h=`<div class="sechead"><h2>الكشف الشهري</h2><input type="month" id="stmtMonth" value="${ym}" style="width:auto;min-height:38px;padding-block:6px"></div>
-  ${hero('الكاش آخر '+mLabel(ym),d.cashEnd,'',[['دخل الشهر',d.tin],['سلف طلعت',d.tout],['ما دفعوا',`<span class="num">${unpaid}</span> من <span class="num">${d.rows.length}</span>`]])}
+  const first=monthSeries()[0];const atFirst=!first||ym<=first.ym,atLast=ym>=curYM();
+  let h=`<div class="mswitch"><button class="btn ghost" data-act="mstep" data-d="-1" ${atFirst?'disabled':''} aria-label="الشهر اللي قبل"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <div><div class="meta">الكشف الشهري</div><h2>${mLabel(ym)}</h2></div>
+   <button class="btn ghost" data-act="mstep" data-d="1" ${atLast?'disabled':''} aria-label="الشهر اللي بعد"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+  ${hero('الكاش آخر الشهر',d.cashEnd,'',[['دخل الشهر',d.tin],['سلف طلعت',d.tout],['ما دفعوا',`<span class="num">${unpaid}</span> من <span class="num">${d.rows.length}</span>`]])}
   <div class="sec"><div class="sechead"><h2>الأعضاء</h2><span class="meta">${d.rows.length-unpaid} من ${d.rows.length} دفعوا اشتراك الشهر</span></div>
   <div class="panel list">${d.rows.length?d.rows.map(r=>`<div class="row tap" data-act="member" data-id="${r.m.id}">${av(r.m.id,r.m.name)}<div class="grow"><h3>${esc(r.m.name)}</h3>
-    <div class="meta">اشتراك ${fmt(r.sub)}${r.inst?` · قسط ${fmt(r.inst)}`:''}</div><div class="chips">${r.subFor?'<span class="chip ok">اشتراك الشهر مدفوع</span>':'<span class="chip warn">اشتراك الشهر مش مدفوع</span>'}</div></div>
+    <div class="meta">${r.subFor?'اشتراك الشهر مدفوع':'<span class="chip warn">ما دفع اشتراك الشهر</span>'}${r.inst?` · قسط ${fmt(r.inst)}`:''}</div></div>
     <div class="end"><span class="amt">${N(r.sub+r.inst)}</span><span class="meta">دفع هالشهر</span></div></div>`).join(''):'<div class="empty">ما في أعضاء بهالشهر</div>'}
-  ${d.ls.map(l=>`<div class="row tap" data-act="loan" data-id="${l.id}"><span class="ic out">${icon('out')}</span><div class="grow"><h3>سلفة لـ ${esc(mName(l.memberId))}</h3><div class="meta">${dLabel(l.date)}</div></div><span class="amt neg">−${N(l.amount)}</span></div>`).join('')}
+  ${d.ls.map(l=>`<div class="row tap" data-act="loan" data-id="${l.id}"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلفة لـ ${esc(mName(l.memberId))}</h3><div class="meta">${dLabel(l.date)}</div></div><span class="amt">−${N(l.amount)}</span></div>`).join('')}
   </div></div>
-  ${positionBlock(ym,'وضع الصندوق آخر '+mLabel(ym))}
-  <div class="btns"><button class="btn pri" data-act="copyStmt">نسخ الكشف للواتساب</button><button class="btn" data-act="exportMonth" ${S.dl?'':'hidden'}>Excel لهالشهر</button><button class="btn" data-act="exportAll" ${S.dl?'':'hidden'}>Excel لكل الشهور</button></div>`;
+  ${positionBlock(ym,'وضع الصندوق آخر الشهر',true)}
+  <div class="btns"><button class="btn pri" data-act="copyStmt">نسخ الكشف للواتساب</button><button class="btn" data-act="exportMonth" ${S.dl?'':'hidden'}>Excel لهالشهر</button><button class="btn" data-act="exportAll" ${S.dl?'':'hidden'}>Excel لكل الشهور</button></div>
+  ${monthsBlock(monthSeries())}`;
   v.innerHTML=h;
-  $('#stmtMonth').onchange=e=>{S.stmtMonth=e.target.value||null;render()};
 }
 function stmtText(ym){
   const c=cfg(),d=stmtData(ym),f=fund();
@@ -646,6 +660,7 @@ function vPlan(v){
    <div class="row"><div class="grow">الحد الأدنى</div><span class="amt">${N(G.p.min)}</span></div>
    <div class="row"><div class="grow">الكاش هلأ</div><span class="amt">${N(G.f.cash)}</span></div>
    <div class="row"><div class="grow">الكاش بيكفي كم سلفة بالسقف هلأ</div><span class="amt">${G.possible}</span></div>
+   <div class="row"><div class="grow">القسط بالسقف<div class="meta">دفعة المستلف بالشهر ${fmt(cfg().fee+G.p.inst)} (اشتراك + قسط)</div></div><span class="amt">${N(G.p.inst)} × ${G.p.dur}</span></div>
   </div>
   ${G.g.length?`<div class="note">${G.g.map(esc).join('<br>')}</div>`:''}`;
   if(!ms.length){h+=`<div class="panel empty"><h3>ما في أعضاء</h3><div>ضيف الأعضاء وسجّل دفعاتهم، وهون بيطلع متى كل واحد بيقدر ياخذ سلفة.</div></div>`;v.innerHTML=h;return}
@@ -708,7 +723,7 @@ function chartSvg(series){
   const ticks=[0,max/2,max].map(v=>Math.round(v/50)*50);
   let g=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${W-pr+6}" y="${y(t)+4}" font-size="11" fill="var(--muted)" text-anchor="start">${fmt(t)}</text>`).join('');
   const xs=i=>pl+step*(s.length-1-i)+step/2; // RTL: latest on the left
-  let bars=s.map((m,i)=>`<g><title>${mLabel(m.ym)}: كاش ${fmt(m.cash)} · قيمة ${fmt(m.value)}</title><rect x="${xs(i)-bw/2}" y="${y(m.value)}" width="${bw}" height="${Math.max(0,y(0)-y(m.value))}" rx="2" fill="var(--accent-soft)"/><rect x="${xs(i)-bw/2}" y="${y(m.cash)}" width="${bw}" height="${Math.max(0,y(0)-y(m.cash))}" rx="2" fill="var(--accent)"/></g>`).join('');
+  let bars=s.map((m,i)=>`<g><title>${mLabel(m.ym)}: كاش ${fmt(m.cash)} · قيمة ${fmt(m.value)}</title><rect x="${xs(i)-bw/2}" y="${y(m.value)}" width="${bw}" height="${Math.max(0,y(0)-y(m.value))}" rx="2" fill="var(--chart-2)"/><rect x="${xs(i)-bw/2}" y="${y(m.cash)}" width="${bw}" height="${Math.max(0,y(0)-y(m.cash))}" rx="2" fill="var(--accent)"/></g>`).join('');
   let labels=s.map((m,i)=>(s.length<=8||i%Math.ceil(s.length/8)===(s.length-1)%Math.ceil(s.length/8))?`<text x="${xs(i)}" y="${H-8}" font-size="10.5" fill="var(--muted)" text-anchor="middle">${m.ym.slice(5)}/${m.ym.slice(2,4)}</text>`:'').join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="الكاش وقيمة الصندوق آخر كل شهر" style="display:block">${g}${bars}${labels}</svg>`
 }
@@ -761,9 +776,9 @@ function storeInfo(){
 }
 function vSettings(v){
   const c=cfg();
-  let h=`<div class="sec"><h2>الإعدادات</h2><form class="panel" id="setForm" style="padding:16px;display:grid;gap:12px">
+  let h=`<div class="sec"><h2>قواعد الصندوق</h2><form class="panel" id="setForm" style="padding:16px;display:grid;gap:12px">
    <div class="f"><label for="s_name">اسم الصندوق</label><input id="s_name" value="${esc(c.name)}"></div>
-   <div class="fr"><div class="f"><label for="s_start">شهر بداية الصندوق</label><input type="month" id="s_start" value="${c.start||''}"></div>
+   <div class="fr" style="grid-template-columns:1.5fr 1fr"><div class="f"><label for="s_start">شهر بداية الصندوق</label><input type="month" id="s_start" value="${c.start||''}"></div>
    <div class="f"><label for="s_fee">الاشتراك الشهري</label><input type="number" id="s_fee" min="1" value="${c.fee}"></div></div>
    <div class="fr"><div class="f"><label for="s_due">آخر يوم للدفع بالشهر</label><input type="number" id="s_due" min="1" max="28" value="${c.due}"></div><div></div></div>
    <h3>قواعد السلف</h3>
@@ -774,15 +789,14 @@ function vSettings(v){
    <div class="fr"><div class="f"><label for="s_banAfter">حرمان بعد كم شهر تأخير متتالي</label><input type="number" id="s_banAfter" min="1" value="${c.banAfter}"></div><div class="f"><label for="s_banMonths">مدة الحرمان (شهر، 0 = بدون)</label><input type="number" id="s_banMonths" min="0" value="${c.banMonths}"></div></div>
    <div class="hint">شهر البداية بيحدد السنة الحالية والأشهر المطلوبة من كل عضو. كل 12 شهر بيزيد الحد الأدنى والسقف بالمقدار اللي بتحدده (لحد أقصى سقف). الموافقة على السلفة بالأغلبية من عدد الأعضاء الحاليين.</div>
    <div class="btns w"><button class="btn pri" type="submit">حفظ الإعدادات</button></div></form></div>`;
-  h+=`<div class="sec"><div class="sechead"><h2>قواعد كل سنة</h2><span class="meta">من الإعدادات</span></div>${yearsTable(5)}</div>`;
-  if(S.local)h+=`<div class="sec" id="sync"><h2>المزامنة مع GitHub</h2><div class="panel" id="ghBox" style="padding:16px;display:grid;gap:10px">${ghBoxHtml()}</div></div>`;
-  h+=`<div class="sec" id="store"><h2>مكان الحفظ</h2><div class="panel" style="padding:16px;display:grid;gap:10px">${storeInfo()}</div></div>`;
+  if(S.local)h=`<div class="sec" id="sync"><h2>المزامنة مع GitHub</h2><div class="panel" id="ghBox" style="padding:16px;display:grid;gap:10px">${ghBoxHtml()}</div></div>`+h;
+  const storeH=`<div class="sec" id="store"><h3>مكان الحفظ</h3><div class="panel" style="padding:16px;display:grid;gap:10px">${storeInfo()}</div></div>`;
   h+=`<div class="sec"><h2>نسخة احتياطية</h2><div class="panel" style="padding:16px;display:grid;gap:10px">
    ${S.local&&!S.dir&&!GH.cfg?'<div class="note">البيانات محفوظة على هالمتصفح بس. نزّل نسخة احتياطية كل فترة، أو اختار مجلد للحفظ من فوق.</div>':''}
    <div class="btns"><button class="btn pri" data-act="backup">تنزيل نسخة احتياطية</button><label class="btn w" for="restoreFile">استرجاع من نسخة</label><input type="file" id="restoreFile" accept=".json,.xlsx,application/json" hidden></div>
    <div class="hint">ملف "Excel كامل" هو كمان نسخة احتياطية: فيه كل بيانات النظام، وبتقدر ترجّع منه مباشرة. الاسترجاع بيضيف وبيحدّث السجلات من الملف، وما بيحذف إشي موجود.</div></div></div>`;
   const iss=integrity();
-  h+=`<div class="sec" id="diag"><div class="sechead"><h2>فحص النظام</h2><div class="btns"><button class="btn sm" data-act="copyDiag">نسخ تقرير الفحص</button>${S.log.length?'<button class="btn sm w" data-act="clearLog">مسح السجل</button>':''}</div></div>
+  h+=`<details class="fold" id="diag" ${S.diagOpen?"open":""}><summary><span><h2>تفاصيل تقنية</h2><span class="meta">مكان الحفظ، فحص البيانات، سجل الأخطاء</span></span>${iss.length||S.log.length?`<span class="chip warn">${iss.length+S.log.length}</span>`:""}</summary><div class="sec" style="margin-top:12px">${storeH}<div class="sechead"><h3>فحص النظام</h3><div class="btns"><button class="btn sm" data-act="copyDiag">نسخ تقرير الفحص</button>${S.log.length?'<button class="btn sm w" data-act="clearLog">مسح السجل</button>':''}</div></div>
    <div class="panel" style="padding:14px;display:grid;gap:10px">
     <dl class="kv"><dt>التخزين</dt><dd>${S.dir?'مجلد «'+esc(S.folderName)+'»':S.local?'على هالجهاز':'أونلاين، محفوظ مع الصفحة'}${GH.cfg?' + GitHub':''}</dd><dt>حماية التخزين</dt><dd>${S.persisted?'المتصفح ما بيمسحها لحاله':'عادية'}</dd><dt>صلاحيتك</dt><dd>${S.canWrite?'تعديل (المالك)':'عرض فقط'}</dd><dt>تنزيل Excel</dt><dd>${S.dl?'متاح':'مش متاح بهالعرض'}</dd><dt>آخر حفظ ناجح</dt><dd>${S.lastSave?`<span class="num">${new Date(S.lastSave).toLocaleString('en-GB')}</span>`:'—'}</dd><dt>السجلات</dt><dd>${arr(S.members).length} عضو · ${arr(S.loans).length} سلفة · ${arr(S.payments).length} دفعة</dd></dl>
     <h3>فحص البيانات</h3>
@@ -790,8 +804,9 @@ function vSettings(v){
     <h3>سجل الأخطاء</h3>
     ${S.log.length?`<div class="tblwrap"><table><thead><tr><th>العملية</th><th>السبب</th><th>الوقت</th></tr></thead><tbody>${S.log.slice(0,50).map(e=>`<tr><td>${esc(e.action)}</td><td style="white-space:normal;min-width:170px"><b class="num">${esc(e.code)}</b> ${esc(e.message)}${e.extra?` <span class="meta num">${esc(e.extra)}</span>`:''}</td><td class="num">${esc(new Date(e.t).toLocaleString('en-GB'))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="meta">ما صار أي خطأ.</div>'}
     <div class="hint">كل حفظ بيتأكد منه النظام بقراءة السجل بعد ما ينكتب. إذا صار أي خلل بيطلع هون مع سببه. إذا واجهتك مشكلة، اضغط "نسخ تقرير الفحص" وابعته.</div>
-   </div></div>`;
+   </div></div></details>`;
   v.innerHTML=h;
+  $("#diag").ontoggle=e=>{S.diagOpen=e.target.open};
   if(!S.canWrite)document.querySelectorAll('#setForm input').forEach(i=>i.disabled=true);
   $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await readBackupFile(f);let n=0,bad=0;
     for(const col of ['members','loans','payments']){for(const [id,v] of Object.entries(d[col]||{})){const x={...v};delete x.id;if(await save(col,id,x,'استرجاع نسخة'))n++;else bad++}}
@@ -994,6 +1009,7 @@ document.addEventListener('click',async e=>{
   else if(a==='exportAll'){b.disabled=true;await exportExcel();b.disabled=false}
   else if(a==='exportPlan'){b.disabled=true;await exportExcel('plan');b.disabled=false}
   else if(a==='exportMonth'){b.disabled=true;await exportExcel(S.stmtMonth||curYM());b.disabled=false}
+  else if(a==='mstep'){S.stmtMonth=addM(S.stmtMonth||curYM(),Number(b.dataset.d));render()}
   else if(a==='openMonth'){S.tab='stmt';S.stmtMonth=b.dataset.ym;render();window.scrollTo({top:0})}
 });
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;render();window.scrollTo({top:0})});
