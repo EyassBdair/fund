@@ -95,6 +95,15 @@ h3{font-size:.95rem;margin:0;font-weight:600}
 .hero .big{font-size:2.5rem;font-weight:700;line-height:1.05;letter-spacing:-.5px}
 .hero .cur{font-size:.95rem;font-weight:500;opacity:.8;margin-inline-start:6px}
 .hero .hs{font-size:.8rem;opacity:.8}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flow>div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 10px 9px;display:grid;gap:3px;min-width:0}
+.flow .fi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);margin-bottom:3px}
+.flow .fi svg{width:17px;height:17px;stroke-width:2.4}
+.flow .in .fi{background:#c9f2dc;color:#0b4a35}
+.flow .out .fi{background:#ffd9cf;color:#9a2e18}
+.flow .fk{font-size:.72rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow .fv{font-size:1.25rem;font-weight:700;line-height:1.2}
+.flow .fv small{font-size:.72rem;font-weight:500;opacity:.8}
 .hero .mh{font-size:.74rem;opacity:.8;font-weight:600;margin-bottom:-8px}
 .hero .mh b{font-weight:700}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -492,7 +501,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='9';
+const APPV='10';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -539,24 +548,20 @@ function vDash(v){
   if(!c.start)h+=`<div class="note">ما حددت شهر بداية الصندوق. <button class="btn sm w" data-act="tab" data-t="settings">حدده من الإعدادات</button></div>`;
   if(!ms.length)h+=`<div class="panel empty"><h3>ما في أعضاء لسا</h3><div>ابدأ بإضافة الأعضاء، وبعدها سجّل دفعات الاشتراك كل شهر.</div><button class="btn pri w" data-act="tab" data-t="pays">روح لصفحة التسجيل</button></div>`;
   const ser=monthSeries();const cm=ser[ser.length-1];
-  /* one card: the total, where it is, and this month in and out */
-  if(cm){const net=cm.incFor-cm.lout;
-    h+=`<div class="hero"><div><div class="k">المبلغ الإجمالي للصندوق</div><div class="big">${N(f.value)}<span class="cur">دينار</span></div></div>
-     <div class="minis"><div class="mini"><span class="mk">كاش بالصندوق</span><span class="mv">${N(f.cash)}</span></div><div class="mini"><span class="mk">مع الأعضاء (سلف)</span><span class="mv">${N(f.outstanding)}</span></div><div class="mini"><span class="mk">متاح للسلف</span><span class="mv">${N(Math.max(0,f.avail))}</span></div></div>
-     <div class="mh">${esc(mLabel(cm.ym))}</div>
-     <div class="minis"><div class="mini"><span class="mk">دخل الشهر</span><span class="mv">${N(cm.incFor)}</span></div><div class="mini"><span class="mk">طلع (سلف)</span><span class="mv">${N(cm.lout)}</span></div><div class="mini"><span class="mk">الصافي</span><span class="mv"><span dir="ltr">${net<0?'−':net>0?'+':''}${N(Math.abs(net))}</span></span></div></div></div>`}
-  else h+=hero('المبلغ الإجمالي للصندوق',f.value,'',[['كاش بالصندوق',f.cash],['مع الأعضاء',f.outstanding],['متاح للسلف',Math.max(0,f.avail)]]);
-  if(cm){
-    const sd=stmtData(cm.ym);const unpaidNames=sd.rows.filter(r=>!r.subFor).map(r=>r.m.name);
-    const nInst=arr(S.payments).filter(p=>p.type!=='sub'&&ymOf(p.date)===cm.ym).length;
-    const outNames=arr(S.loans).filter(l=>ymOf(l.date)===cm.ym).map(l=>mName(l.memberId));
-    h+=`<div class="sec"><div class="sechead"><h2>تفاصيل ${mLabel(cm.ym)}</h2><button class="btn ghost sm" data-act="openMonth" data-ym="${cm.ym}">الكشف الكامل</button></div>
-     <div class="panel list">
-      <div class="row"><span class="ic">${icon('in')}</span><div class="grow"><h3>اشتراكات الشهر</h3><div class="meta">${sd.rows.length-unpaidNames.length} من ${sd.rows.length} دفعوا</div></div><span class="amt">${N(cm.subsFor)}</span></div>
-      <div class="row"><span class="ic">${icon('inst')}</span><div class="grow"><h3>أقساط سلف</h3><div class="meta">${nInst?nInst+' '+plural(nInst,'قسط','أقساط'):'ولا قسط'}</div></div><span class="amt">${N(cm.inst)}</span></div>
-      <div class="row"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلف طلعت</h3><div class="meta">${cm.nl?esc(outNames.join('، ')):'ولا سلفة'}</div></div><span class="amt">${N(cm.lout)}</span></div>
-      <div class="row tap" data-act="openMonth" data-ym="${cm.ym}"><span class="ic ${unpaidNames.length?'warn':'good'}">${icon(unpaidNames.length?'alert':'check')}</span><div class="grow"><h3>${unpaidNames.length?`${unpaidNames.length} ما ${plural(unpaidNames.length,'دفع','دفعوا')} اشتراك الشهر`:'الكل دفع اشتراك الشهر'}</h3>${unpaidNames.length?`<div class="meta">${esc(unpaidNames.slice(0,3).join('، '))}${unpaidNames.length>3?' وغيرهم':''}</div>`:''}</div></div>
-     </div></div>`;
+  /* one short card: the total, what came in, what went out, who has a loan */
+  const inn=cm?cm.incFor:0,out=cm?cm.lout:0;
+  const withLoan=new Set(arr(S.loans).filter(l=>!loanCalc(l).done).map(l=>l.memberId)).size;
+  const FI={in:'<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',out:'<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>',ppl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c2 .8 3.2 2.5 3.5 5.3"/>'};
+  const fi=k=>`<span class="fi"><svg class="i" viewBox="0 0 24 24">${FI[k]}</svg></span>`;
+  h+=`<div class="hero"><div><div class="k">المجموع الكلي</div><div class="big">${N(f.value)}<span class="cur">دينار</span></div>${f.outstanding>0?`<div class="hs">بالصندوق ${fmt(f.cash)} · مع الأعضاء ${fmt(f.outstanding)}</div>`:''}</div>
+   <div class="flow">
+    <div class="in">${fi('in')}<span class="fk">دخل هالشهر</span><span class="fv"><span dir="ltr">${inn?'+':''}${fmt(inn)}</span></span></div>
+    <div class="out">${fi('out')}<span class="fk">طلع هالشهر</span><span class="fv"><span dir="ltr">${out?'−':''}${fmt(out)}</span></span></div>
+    <div class="ln">${fi('ppl')}<span class="fk">عندهم سلف</span><span class="fv">${withLoan}<small> من ${ms.length}</small></span></div>
+   </div></div>`;
+  if(cm&&ms.length){
+    const un=stmtData(cm.ym).rows.filter(r=>!r.subFor).map(r=>r.m.name);
+    h+=`<div class="panel list"><div class="row tap" data-act="openMonth" data-ym="${cm.ym}"><span class="ic ${un.length?'warn':'good'}">${icon(un.length?'alert':'check')}</span><div class="grow"><h3>${un.length?`${un.length} ما ${plural(un.length,'دفع','دفعوا')} اشتراك ${MN[Number(cm.ym.slice(5))-1]}`:`الكل دفع اشتراك ${MN[Number(cm.ym.slice(5))-1]}`}</h3><div class="meta">${un.length?esc(un.slice(0,3).join('، '))+(un.length>3?' وغيرهم':''):'اكبس للكشف الكامل'}</div></div></div></div>`;
   }
   if(ms.length){
     const late=ms.map(m=>({m,mc:memberCalc(m)})).filter(x=>x.mc.missing.length||x.mc.behind>0);
