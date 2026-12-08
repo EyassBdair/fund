@@ -437,7 +437,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='5';
+const APPV='6';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -577,8 +577,8 @@ function stmtData(ym){
   const rows=sortedMembers(true).filter(m=>(!m.joinMonth||idx(m.joinMonth)<=idx(ym))&&(!m.withdrawMonth||idx(m.withdrawMonth)>idx(ym))).map(m=>{
     const sub=ps.filter(p=>p.memberId===m.id&&p.type==='sub').reduce((s,p)=>s+Number(p.amount),0);
     const inst=ps.filter(p=>p.memberId===m.id&&p.type!=='sub').reduce((s,p)=>s+Number(p.amount),0);
-    const subFor=arr(S.payments).some(p=>p.memberId===m.id&&p.type==='sub'&&p.month===ym);
-    return{m,sub,inst,subFor}});
+    const subPay=arr(S.payments).find(p=>p.memberId===m.id&&p.type==='sub'&&p.month===ym);
+    return{m,sub,inst,subFor:!!subPay,subPay}});
   const tin=ps.reduce((s,p)=>s+Number(p.amount),0),tout=ls.reduce((s,l)=>s+Number(l.amount),0);
   return{rows,tin,tout,cashEnd,ls,fee:c.fee}
 }
@@ -600,15 +600,24 @@ function positionBlock(ym,title,noLoans){
 function vStmt(v){
   const ym=S.stmtMonth||curYM();const d=stmtData(ym);
   const unpaid=d.rows.filter(r=>!r.subFor).length;
+  const dm=dt=>`<span class="num">${String(dt).slice(8)}/${String(dt).slice(5,7)}</span>`;
+  /* subscriptions for this month paid in an earlier month count in that month's cash */
+  const early=d.rows.filter(r=>r.subPay&&ymOf(r.subPay.date)<ym);
+  const earlySum=early.reduce((a,r)=>a+Number(r.subPay.amount||0),0);
+  const ahead=arr(S.payments).filter(p=>p.type==='sub'&&ymOf(p.date)===ym&&p.month>ym);const aheadSum=ahead.reduce((a,p)=>a+Number(p.amount||0),0);
+  const aheadOf=id=>[...new Set(ahead.filter(p=>p.memberId===id).map(p=>MN[Number(p.month.slice(5))-1]))];
+  const earlyMs=[...new Set(early.map(r=>ymOf(r.subPay.date)))];const earlyWhen=earlyMs.length===1?`ب${MN[Number(earlyMs[0].slice(5))-1]}`:'قبل';const earlyIn=earlyMs.length===1?'ذاك الشهر':'الشهور اللي قبل';
+  const subNote=r=>{if(!r.subFor)return '<span class="chip warn">ما دفع اشتراك الشهر</span>';const pd=r.subPay.date,pm=ymOf(pd);
+    return pm<ym?`اشتراك الشهر مدفوع من قبل · ${dm(pd)}`:pm>ym?`اشتراك الشهر اندفع متأخر · ${dm(pd)}`:`اشتراك الشهر مدفوع · ${dm(pd)}`};
   const first=monthSeries()[0];const atFirst=!first||ym<=first.ym,atLast=ym>=curYM();
   let h=`<div class="mswitch"><button class="btn ghost" data-act="mstep" data-d="-1" ${atFirst?'disabled':''} aria-label="الشهر اللي قبل"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
    <div><div class="meta">الكشف الشهري</div><h2>${mLabel(ym)}</h2></div>
    <button class="btn ghost" data-act="mstep" data-d="1" ${atLast?'disabled':''} aria-label="الشهر اللي بعد"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
-  ${hero('الكاش آخر الشهر',d.cashEnd,'',[['دخل الشهر',d.tin],['سلف طلعت',d.tout],['ما دفعوا',`<span class="num">${unpaid}</span> من <span class="num">${d.rows.length}</span>`]])}
-  <div class="sec"><div class="sechead"><h2>الأعضاء</h2><span class="meta">${d.rows.length-unpaid} من ${d.rows.length} دفعوا اشتراك الشهر</span></div>
+  ${hero('الكاش آخر الشهر',d.cashEnd,[earlySum?`${fmt(earlySum)} من اشتراكات هالشهر اندفعت ${earlyWhen}، فمحسوبة بدخل ${earlyIn}`:'',aheadSum?`الدخل فيه ${fmt(aheadSum)} اشتراكات لشهور جاية اندفعت بدري`:''].filter(Boolean).join('<br>'),[['دخل الشهر',d.tin],['سلف طلعت',d.tout],['دفعوا الاشتراك',`<span class="num">${d.rows.length-unpaid}</span> من <span class="num">${d.rows.length}</span>`]])}
+  <div class="sec"><div class="sechead"><h2>الأعضاء</h2></div>
   <div class="panel list">${d.rows.length?d.rows.map(r=>`<div class="row tap" data-act="member" data-id="${r.m.id}">${av(r.m.id,r.m.name)}<div class="grow"><h3>${esc(r.m.name)}</h3>
-    <div class="meta">${r.subFor?'اشتراك الشهر مدفوع':'<span class="chip warn">ما دفع اشتراك الشهر</span>'}${r.inst?` · قسط ${fmt(r.inst)}`:''}</div></div>
-    <div class="end"><span class="amt">${N(r.sub+r.inst)}</span><span class="meta">دفع هالشهر</span></div></div>`).join(''):'<div class="empty">ما في أعضاء بهالشهر</div>'}
+    <div class="meta">${subNote(r)}${aheadOf(r.m.id).length?` · ودفع عن ${aheadOf(r.m.id).join(' و')}`:''}${r.inst?` · قسط ${fmt(r.inst)}`:''}</div></div>
+    ${r.sub+r.inst?`<div class="end"><span class="amt">${N(r.sub+r.inst)}</span><span class="meta">دفع هالشهر</span></div>`:''}</div>`).join(''):'<div class="empty">ما في أعضاء بهالشهر</div>'}
   ${d.ls.map(l=>`<div class="row tap" data-act="loan" data-id="${l.id}"><span class="ic">${icon('out')}</span><div class="grow"><h3>سلفة لـ ${esc(mName(l.memberId))}</h3><div class="meta">${dLabel(l.date)}</div></div><span class="amt">−${N(l.amount)}</span></div>`).join('')}
   </div></div>
   ${positionBlock(ym,'وضع الصندوق آخر الشهر',true)}
