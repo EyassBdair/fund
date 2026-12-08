@@ -1,6 +1,6 @@
 // Keeps the app opening without internet. Data never goes through here:
 // fund data lives in the device storage and on GitHub (api.github.com is never cached).
-const VERSION = 'fund-v7';
+const VERSION = 'fund-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
