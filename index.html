@@ -74,10 +74,22 @@ body.gate .menubtn{display:none}
 #menu{position:fixed;inset:0;z-index:35}
 #menu[hidden]{display:none}
 .mshade{position:absolute;inset:0;background:rgba(0,0,0,.28);animation:mFade .16s ease-out}
-.mpanel{position:absolute;left:max(12px,env(safe-area-inset-left,0px));width:min(310px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 50px -14px rgba(0,0,0,.4);padding:8px;display:grid;gap:2px;transform-origin:top left;animation:mIn .18s cubic-bezier(.2,.8,.2,1)}
-@keyframes mIn{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+.drawer{position:absolute;top:0;bottom:0;right:0;width:min(84vw,330px);background:var(--bg);box-shadow:-24px 0 60px -24px rgba(0,0,0,.5);border-radius:26px 0 0 26px;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow-y:auto;animation:dIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes dIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
-.mitem{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:14px;padding:10px;color:var(--ink);cursor:pointer}
+.dtop{display:flex;align-items:center;gap:12px;background:linear-gradient(140deg,var(--hero-a),var(--hero-b));color:var(--hero-ink);border-radius:20px;padding:16px 14px}
+.dtop .logo{background:rgba(255,255,255,.18);width:42px;height:42px;font-size:1.2rem}
+.dtop .grow{display:grid;gap:2px;min-width:0}
+.dtop b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtop small{font-size:.76rem;opacity:.82}
+.dclose{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
+.dclose svg{width:18px;height:18px}
+.dlabel{font-size:.74rem;font-weight:700;color:var(--muted);padding:0 8px;margin-bottom:-6px}
+.dlist{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px}
+.dfoot{margin-top:auto;display:grid;gap:8px}
+.dfoot .mtheme{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.dver{font-size:.72rem;color:var(--muted);text-align:center}
+.mitem{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:15px;padding:11px 10px;color:var(--ink);cursor:pointer}
 .mitem:hover,.mitem:active{background:var(--surface-2)}
 .mitem[aria-current="true"]{background:var(--accent-soft)}
 .mitem[aria-current="true"] .ic{background:var(--accent);color:var(--accent-ink);border-color:transparent}
@@ -289,9 +301,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 <header>
   <div class="hwrap">
     <div class="htop">
-      <div class="brand"><div class="logo" aria-hidden="true">ص</div><div><h1 id="fundName">صندوق التوفير والسلف</h1><div class="sub" id="hsub">جاري التحميل…</div></div></div>
-      <div class="hact"><button type="button" class="chip gh" id="ghChip" hidden></button>
-      <button type="button" class="menubtn" id="menuBtn" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+      <div class="brand"><button type="button" class="menubtn" id="menuBtn" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><div class="logo" aria-hidden="true">ص</div><div><h1 id="fundName">صندوق التوفير والسلف</h1><div class="sub" id="hsub">جاري التحميل…</div></div></div>
+      <div class="hact"><button type="button" class="chip gh" id="ghChip" hidden></button></div>
     </div>
     <nav role="tablist" id="tabs">
       <button role="tab" data-t="dash" aria-selected="true">الملخص</button>
@@ -534,7 +545,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='16';
+const APPV='17';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -1220,10 +1231,13 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 const MENU=[['loans','السلف','الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','القواعد، المزامنة، النسخ الاحتياطية','gear']];
 function openMenu(){
-  const th=document.documentElement.dataset.theme||'';const top=$('header').getBoundingClientRect().bottom+8;
-  $('#menu').innerHTML=`<div class="mshade" data-act="menuClose"></div><div class="mpanel" role="menu" style="top:${top}px">
-   ${MENU.map(([t,a,b,i])=>`<button type="button" class="mitem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}"><span class="ic">${icon(i)}</span><span class="grow"><b>${a}</b><small>${b}</small></span></button>`).join('')}
-   <div class="msep"></div><div class="mtheme"><span>المظهر</span><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div></div>`;
+  const th=document.documentElement.dataset.theme||'';
+  $('#menu').innerHTML=`<div class="mshade" data-act="menuClose"></div><aside class="drawer" role="menu" aria-label="القائمة">
+   <div class="dtop"><div class="logo" aria-hidden="true">ص</div><div class="grow"><b>${esc(cfg().name)}</b><small>${esc($('#hsub').textContent)}</small></div><button type="button" class="dclose" data-act="menuClose" aria-label="سكّر القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+   <div class="dlabel">الصفحات</div>
+   <nav class="dlist">${MENU.map(([t,a,b,i])=>`<button type="button" class="mitem" role="menuitem" data-act="tab" data-t="${t}" aria-current="${S.tab===t}"><span class="ic">${icon(i)}</span><span class="grow"><b>${a}</b><small>${b}</small></span></button>`).join('')}</nav>
+   <div class="dfoot"><div class="mtheme"><span>المظهر</span><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div></div><div class="dver">نسخة التطبيق ${APPV}</div></div>
+  </aside>`;
   $('#menu').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');
 }
 function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;m.innerHTML='';$('#menuBtn').setAttribute('aria-expanded','false')}
