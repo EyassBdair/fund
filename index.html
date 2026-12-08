@@ -1117,22 +1117,30 @@ function ghBoxHtml(){
 }
 function sheetGh(opts={}){
   const c=GH.cfg||{};
-  openSheet('ربط مع GitHub',`<form id="ghf" style="display:grid;gap:12px">
-    <div class="fr"><div class="f"><label for="gh_owner">اسم المستخدم على GitHub</label><input id="gh_owner" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(c.owner||'')}"></div>
-    <div class="f"><label for="gh_repo">اسم الـ repo الخاص</label><input id="gh_repo" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(c.repo||'fund-data')}"></div></div>
+  openSheet('ربط مع GitHub',`<form id="ghf" autocomplete="off" style="display:grid;gap:12px">
+    <div class="fr"><div class="f"><label for="gh_owner">اسم المستخدم على GitHub</label><input id="gh_owner" name="gh-owner" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(c.owner||'')}"></div>
+    <div class="f"><label for="gh_repo">اسم الـ repo الخاص</label><input id="gh_repo" name="gh-repo" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(c.repo||'fund-data')}"></div></div>
     <div class="f"><label for="gh_token">المفتاح (Fine-grained token)</label><input id="gh_token" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" ${c.token?'placeholder="اتركه فاضي عشان يضل المفتاح الحالي"':'required'}></div>
-    <div class="f"><label for="gh_path">اسم ملف البيانات بالـ repo</label><input id="gh_path" dir="ltr" autocapitalize="off" spellcheck="false" value="${esc(c.path||'fund-data.json')}"></div>
+    <div class="f"><label for="gh_path">اسم ملف البيانات بالـ repo</label><input id="gh_path" name="gh-path" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.path||'fund-data.json')}"></div>
+    <div class="note" id="gh_err" hidden></div>
     <div class="hint">المفتاح بينحفظ على هالجهاز بس. اعمله من GitHub ← Settings ← Developer settings ← Fine-grained tokens، لهاد الـ repo بس، مع صلاحية Contents: Read and write.</div>
     <div class="btns"><button class="btn pri" type="submit" id="gh_go">ربط</button><button class="btn" type="button" data-close>إلغاء</button></div></form>`,()=>{
     $('#ghf').onsubmit=async e=>{e.preventDefault();
-      const cfg={owner:$('#gh_owner').value.trim().replace(/^@/,''),repo:$('#gh_repo').value.trim(),token:$('#gh_token').value.trim()||c.token||'',path:$('#gh_path').value.trim().replace(/^\/+/,'')||'fund-data.json'};
+      /* accept "fund-data", "EyassBdair/fund-data" or a full github.com link in either box */
+      const clip=s=>s.replace(/\s+/g,'').replace(/^@/,'').replace(/^(https?:\/\/)?(www\.)?github\.com\//i,'').replace(/\.git$/i,'').replace(/\/+$/,'');
+      let owner=clip($('#gh_owner').value),repo=clip($('#gh_repo').value);
+      if(repo.includes('/')){const p=repo.split('/');if(p[0])owner=p[0];repo=p[1]||''}
+      owner=owner.split('/')[0];
+      const cfg={owner,repo,token:$('#gh_token').value.replace(/\s+/g,'')||c.token||'',path:$('#gh_path').value.trim().replace(/^\/+/,'')||'fund-data.json'};
+      $('#gh_owner').value=owner;$('#gh_repo').value=repo;const ge=$('#gh_err');ge.hidden=true;
       if(!cfg.owner||!cfg.repo||!cfg.token){toast('عبّي كل الخانات');return}
       const b=$('#gh_go');b.disabled=true;b.textContent='جاري الفحص…';
       try{
         if(opts.gate){await ghLink(cfg);closeSheet();await startBrowser(opts.name);$('#tabs').hidden=false;toast('انربط، جاري تحميل البيانات من GitHub')}
         else{closeSheet();toast('انربط، جاري المزامنة…');await ghLink(cfg);if(GH.state==='ok')toast('تمام، البيانات متزامنة مع GitHub')}
       }catch(err){b.disabled=false;b.textContent='ربط';logErr('ربط GitHub',err,cfg.owner+'/'+cfg.repo);
-        toast(err.code==='offline'?'ما في إنترنت':err.status===401?'المفتاح غلط أو منتهي':err.status===404?'ما لقيت الـ repo، أو المفتاح ما إله صلاحية عليه':'ما زبط الربط، شوف سجل الأخطاء')}
+        const why=err.code==='offline'?'ما في إنترنت':err.status===401?'المفتاح غلط أو منتهي، انسخه كامل من جديد':err.status===404?`ما لقيت «${cfg.owner}/${cfg.repo}»، أو المفتاح ما إله صلاحية عليه. تأكد إنه الاسم مطابق للي على GitHub، وإنه المفتاح مختار عليه هالـ repo.`:'ما زبط الربط: '+(err.message||'');
+        if(document.body.contains(ge)){ge.textContent=why;ge.hidden=false}else toast(why)}
     }})
 }
 function summaryOf(d){const P=Object.values(d.payments||{}),L=Object.values(d.loans||{});const inn=P.reduce((s,p)=>s+Number(p.amount||0),0),out=L.reduce((s,l)=>s+Number(l.amount||0),0);
