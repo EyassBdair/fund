@@ -4,6 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d6b55">
+<script>try{var t=localStorage.getItem('fund-ledger:'+decodeURIComponent(location.pathname).replace(/index\.html$/,'')+':theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(_){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -501,7 +502,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='10';
+const APPV='11';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -1165,6 +1166,9 @@ document.addEventListener('click',async e=>{
   else if(a==='exportAll'){b.disabled=true;await exportExcel();b.disabled=false}
   else if(a==='exportPlan'){b.disabled=true;await exportExcel('plan');b.disabled=false}
   else if(a==='exportMonth'){b.disabled=true;await exportExcel(S.stmtMonth||curYM());b.disabled=false}
+  else if(a==='theme'){const v=b.dataset.v;try{v?localStorage.setItem(APPKEY+':theme',v):localStorage.removeItem(APPKEY+':theme')}catch(_){}
+    if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('[data-act="theme"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)))}
   else if(a==='logf'){S.logFilter=b.dataset.f;render()}
   else if(a==='mstep'){S.stmtMonth=addM(S.stmtMonth||curYM(),Number(b.dataset.d));render()}
   else if(a==='openMonth'){S.tab='stmt';S.stmtMonth=b.dataset.ym;render();window.scrollTo({top:0})}
@@ -1173,7 +1177,9 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
 function sheetMore(){
   const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مواعيد السلف','مين بيقدر يستلف هلأ، ومتى الباقي','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف عالدفعات والسلف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
-  openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>`)
+  const th=document.documentElement.dataset.theme||'';
+  openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>
+   <div style="display:grid;gap:8px"><h3>المظهر</h3><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([v,t])=>`<button type="button" data-act="theme" data-v="${v}" aria-pressed="${th===v}">${t}</button>`).join('')}</div><div class="hint">تلقائي: بيمشي مع إعداد التلفون</div></div>`)
 }
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='more'){sheetMore();return}S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#ghChip').onclick=()=>{S.tab='settings';render();const el=$('#sync');el&&el.scrollIntoView({block:'start'});ghSync()};
