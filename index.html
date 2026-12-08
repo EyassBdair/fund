@@ -224,7 +224,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 .tree div{white-space:nowrap}
 .menu .row{padding-block:14px}
 /* member page */
-.back{display:inline-flex;gap:2px;padding-inline:2px;margin-bottom:-6px}
+.back{display:inline-flex;gap:2px;padding-inline:2px;margin-bottom:-6px;justify-self:start}
+@media (min-width:768px){.mback{display:none}}
 .mtop{display:flex;align-items:center;gap:14px}
 .mtop .av{width:56px;height:56px;font-size:1.35rem}
 .mtop h2{font-size:1.3rem;line-height:1.3}
@@ -272,7 +273,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
       <button role="tab" data-t="pays">التسجيل</button>
       <button role="tab" data-t="stmt">الكشف الشهري</button>
       <button role="tab" data-t="loans">السلف</button>
-      <button role="tab" data-t="plan">مواعيد السلف</button>
+      <button role="tab" data-t="plan">مين بيقدر يستلف</button>
       <button role="tab" data-t="settings">الإعدادات</button>
     </nav>
   </div>
@@ -506,7 +507,7 @@ function integrity(){
   if(arr(S.payments).some(p=>p.date>today())||arr(S.loans).some(l=>l.date>today()))out.push(['warn','في سجلات تاريخها بالمستقبل']);
   return out
 }
-const APPV='13';
+const APPV='14';
 function diagText(){
   const f=fund(),c=cfg();const issues=integrity();
   let t=`تقرير فحص: ${c.name} · نسخة التطبيق ${APPV}\nالوقت: ${new Date().toLocaleString('en-GB')}\nالتخزين: ${S.dir?'مجلد: '+S.folderName:S.local?'محلي (المتصفح)':'أونلاين'} · التعديل: ${S.canWrite?'مسموح':'عرض فقط'} · التنزيل: ${S.dl?'متاح':'مش متاح'}\nGitHub: ${GH.cfg?`${GH.cfg.owner}/${GH.cfg.repo} · ${ghLabel()[1]} · آخر مزامنة ${GH.st.last||'—'} · rev ${GH.st.rev}/${GH.st.synced}`:'مش مربوط'} · حماية التخزين: ${S.persisted?'نعم':'لا'}\nالمتصفح: ${navigator.userAgent}\n`;
@@ -520,7 +521,7 @@ function diagText(){
 function render(){
   S.cache={};const c=cfg();ghChip();
   document.body.classList.toggle('gate',!!S.gate);
-  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')||(b.dataset.t==='more'&&['loans','plan','settings','log'].includes(S.tab)))?'page':'false'));
+  document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.t===S.tab||(b.dataset.t==='members'&&S.tab==='member')||(b.dataset.t==='more'&&['more','loans','plan','settings','log'].includes(S.tab)))?'page':'false'));
   if(S.gate){vGate($('#view'));return}
   document.title=c.name;
   $('#fundName').textContent=c.name;
@@ -533,7 +534,8 @@ function render(){
   const v=$('#view');
   if(!S.db&&S.dbChecked&&!S.local){v.innerHTML=`<div class="panel empty"><h3>التخزين مش متاح</h3><div>افتح الصفحة من حسابك على Claude عشان تقدر تشوف وتسجل البيانات.</div></div>`;return}
   if(loading){v.innerHTML=`<div class="panel empty">جاري تحميل بيانات الصندوق…</div>`;return}
-  ({dash:vDash,log:vLog,member:vMember,members:vMembers,loans:vLoans,plan:vPlan,pays:vPays,stmt:vStmt,settings:vSettings})[S.tab](v);
+  if(['loans','plan','log','settings'].includes(S.tab))requestAnimationFrame(()=>{if(!$('#view .mback'))$('#view').insertAdjacentHTML('afterbegin','<button class="btn ghost back mback" data-act="tab" data-t="more"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>المزيد</button>')});
+  ({dash:vDash,more:vMore,log:vLog,member:vMember,members:vMembers,loans:vLoans,plan:vPlan,pays:vPays,stmt:vStmt,settings:vSettings})[S.tab](v);
 }
 
 function hero(label,value,line,minis){
@@ -746,25 +748,31 @@ function eligRow(m,e){
   const head=e.now?'<span class="chip ok">بيقدر هلأ</span>':e.pending&&e.why.length===1?'<span class="chip warn">بعد ما يدفع المتأخر</span>':`<span class="chip">من ${esc(mLabel(e.from))}</span>`;
   return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${e.now?'ما عليه شي يمنعه':e.why.map(esc).join(' · ')}</div></div>${head}</div>`
 }
+/* month the fund itself is ready for a loan at the ceiling, if members keep paying their subscription */
+function fundReady(){
+  const f=fund(),p=params(curYM()),C=cfg();const n=sortedMembers().filter(m=>!m.withdrawMonth).length;const per=Math.max(1,n*C.fee);
+  const need=Math.max(0,C.minFund-f.value,(p.min+p.ceil)-f.cash);
+  return need<=0?curYM():addM(curYM(),Math.ceil(need/per))
+}
 function vPlan(v){
-  const ms=sortedMembers();const G=fundGate();
-  let h=`<div class="sechead"><h2>مواعيد السلف</h2><span class="meta">حسب المسجّل لحد اليوم</span></div>
-  <div class="panel list">
-   <div class="row"><div class="grow">سقف السلفة هالسنة<div class="meta">السنة ${G.p.year} من ${mLabel(G.p.start)}</div></div><span class="amt">${N(G.p.ceil)}</span></div>
-   <div class="row"><div class="grow">الحد الأدنى</div><span class="amt">${N(G.p.min)}</span></div>
-   <div class="row"><div class="grow">الكاش هلأ</div><span class="amt">${N(G.f.cash)}</span></div>
-   <div class="row"><div class="grow">الكاش بيكفي كم سلفة بالسقف هلأ</div><span class="amt">${G.possible}</span></div>
-   <div class="row"><div class="grow">القسط بالسقف<div class="meta">دفعة المستلف بالشهر ${fmt(cfg().fee+G.p.inst)} (اشتراك + قسط)</div></div><span class="amt">${N(G.p.inst)} × ${G.p.dur}</span></div>
-  </div>
-  ${G.g.length?`<div class="note">${G.g.map(esc).join('<br>')}</div>`:''}`;
-  if(!ms.length){h+=`<div class="panel empty"><h3>ما في أعضاء</h3><div>ضيف الأعضاء وسجّل دفعاتهم، وهون بيطلع متى كل واحد بيقدر ياخذ سلفة.</div></div>`;v.innerHTML=h;return}
-  const list=ms.map(m=>({m,e:eligibility(m)})).sort((a,b)=>(b.e.now-a.e.now)||(a.e.from&&b.e.from?idx(a.e.from)-idx(b.e.from):0));
-  h+=`<div class="sec"><h2>متى كل عضو بيقدر ياخذ سلفة</h2><div class="panel list">${list.map(x=>eligRow(x.m,x.e)).join('')}</div>
-   <div class="hint">الموعد هو أبكر شهر بيصير فيه العضو مؤهل حسب المسجّل، لو كمّل يدفع اشتراكه وأقساطه بوقتها. إذا سدّ سلفته كاملة أبكر، بيصير مؤهل فوراً، بدون انتظار. السلفة الطارئة مسموحة حتى لو عليه سلفة.</div></div>`;
-  const loans=arr(S.loans).map(l=>({...l,calc:loanCalc(l)})).filter(l=>!l.calc.done).sort((a,b)=>a.date<b.date?-1:1);
-  h+=`<div class="sec"><h2>السلف الشغالة ومتى بتخلص</h2><div class="panel list">${loans.length?loans.map(l=>loanLine(l,l.calc.remaining,l.calc.endYM,l.calc.paid)).join(''):'<div class="empty">ما في سلف شغالة</div>'}</div></div>`;
-  h+=`<div class="sec"><div class="sechead"><h2>قواعد كل سنة</h2><span class="meta">بتزيد كل سنة بمقدار ثابت من الإعدادات</span></div>${yearsTable(5)}</div>`;
-  h+=`<div class="btns"><button class="btn pri" data-act="exportPlan" ${S.dl?'':'hidden'}>تنزيل المواعيد Excel</button></div>`;
+  const ms=sortedMembers();const G=fundGate();const C=cfg();const ready=fundReady();
+  const act=arr(S.loans).filter(l=>!loanCalc(l).done);const withLoan=new Set(act.map(l=>l.memberId)).size;
+  const list=ms.map(m=>{const e=eligibility(m);const when=e.from?(idx(e.from)>idx(ready)?e.from:ready):null;return{m,e,when,now:e.now&&G.possible>0}});
+  const canNow=list.filter(x=>x.now).length;const slots=Math.min(G.possible,canNow);
+  let h=`<div class="sechead"><h2>مين بيقدر يستلف</h2><span class="meta">حسب المسجّل لحد اليوم</span></div>
+   <div class="hero"><div><div class="k">كم عضو بيقدر ياخذ سلفة هلأ</div><div class="big">${slots}<span class="cur">من ${ms.length}</span></div>
+    <div class="hs">${G.possible>0?`الكاش بيكفي ${G.possible} ${plural(G.possible,'سلفة','سلف')} بالسقف`:`الصندوق جاهز للسلف تقريباً ${esc(mLabel(ready))}`}</div></div>
+    <div class="minis"><div class="mini"><span class="mk">سقف السلفة</span><span class="mv">${N(G.p.ceil)}</span></div><div class="mini"><span class="mk">عندهم سلف هلأ</span><span class="mv">${withLoan}</span></div><div class="mini"><span class="mk">القسط بالسقف</span><span class="mv">${N(G.p.inst)}<small style="font-size:.7rem;opacity:.8"> × ${G.p.dur}</small></span></div></div></div>`;
+  if(G.g.length)h+=`<div class="note">ليش لسا ما في سلف: ${G.g.map(esc).join(' · ')}</div>`;
+  if(!ms.length){h+='<div class="panel empty">ما في أعضاء لسا</div>';v.innerHTML=h;return}
+  list.sort((a,b)=>(b.now-a.now)||((a.when?idx(a.when):1e9)-(b.when?idx(b.when):1e9)));
+  h+=`<div class="sec"><h2>متى كل عضو</h2><div class="panel list">${list.map(({m,e,when,now})=>{
+    const chip=now?'<span class="chip ok">هلأ</span>':!when?'<span class="chip">منسحب</span>':e.pending&&e.why.length===1&&idx(when)<=idx(curYM())?'<span class="chip warn">بعد ما يدفع المتأخر</span>':`<span class="chip">${esc(mLabel(when))}</span>`;
+    const why=now?'ما في شي بيمنعه':[...e.why,...(when&&ready&&idx(ready)>idx(curYM())&&idx(ready)>idx(e.from||curYM())?[`الصندوق بيصير جاهز ${mLabel(ready)}`]:[])].join(' · ');
+    return `<div class="row tap" data-act="member" data-id="${m.id}">${av(m.id,m.name)}<div class="grow"><h3>${esc(m.name)}</h3><div class="meta">${esc(why)}</div></div>${chip}</div>`}).join('')}</div>
+   <div class="hint">الموعد تقريبي: إذا الكل ضل يدفع اشتراكه بوقته. إذا العضو سدّ سلفته كاملة أبكر، بيصير مؤهل فوراً. السلفة الطارئة مسموحة حتى لو عليه سلفة.</div></div>`;
+  h+=`<details class="fold"><summary><span><h2>قواعد كل سنة</h2><span class="meta">السقف والحد الأدنى بيزيدوا كل سنة</span></span></summary><div style="margin-top:10px">${yearsTable(5)}</div></details>`;
+  h+=`<div class="btns"><button class="btn" data-act="exportPlan" ${S.dl?'':'hidden'}>تنزيل المواعيد Excel</button></div>`;
   v.innerHTML=h;
 }
 function planSheets(add){
@@ -1113,15 +1121,17 @@ function sheetLoan(lid,mid){
       const emerg=$('#l_reason').value==='emergency';
       if(busy.length&&!emerg)$('#l_plan').innerHTML=`<b style="color:var(--bad)">عليه سلفة ما خلصت (ضايل ${fmt(busy[0].calc.remaining)}). بيقدر ياخذ سلفة جديدة بعد ما يسدها، بدون انتظار، أو هلأ إذا كانت طارئة.</b>`;
       else if(busy.length&&emerg&&!tooLong)$('#l_plan').innerHTML+=`<div style="color:var(--warn)">سلفة طارئة فوق سلفة شغالة (ضايل ${fmt(busy.reduce((x,b)=>x+b.calc.remaining,0))})</div>`;
-      $('#l_save').disabled=tooLong||!a||(busy.length>0&&!emerg);
       const w=checkLoan($('#l_m').value,a,lid);if(!$('#l_ok').checked)w.push(`لازم موافقة ${majority().need} من ${majority().of}`);
-      $('#l_warn').innerHTML=w.length?w.map(x=>`<div>${esc(x)}</div>`).join('')+'<div style="background:none;color:var(--muted);padding:0 2px">فيك تحفظ رغم التحذير إذا الأعضاء موافقين.</div>':'<div class="ok">كل الشروط متحققة</div>';
-      $('#l_save').textContent=(l?'حفظ':'صرف السلفة')+(w.length?' رغم التحذير':'')};
+      /* new loans: every rule must pass. Editing an old loan only warns, so typos can still be fixed */
+      $('#l_save').disabled=tooLong||!a||(busy.length>0&&!emerg)||(!l&&w.length>0);
+      $('#l_warn').innerHTML=w.length?(l?'':'<div style="background:none;color:var(--ink);font-weight:600;padding:0 2px">ما بيقدر ياخذ هالسلفة هلأ:</div>')+w.map(x=>`<div>${esc(x)}</div>`).join('')+(l?'<div style="background:none;color:var(--muted);padding:0 2px">هاي سلفة قديمة، فيك تعدّل بياناتها.</div>':'<div style="background:none;color:var(--muted);padding:0 2px">شوف «مين بيقدر يستلف» من المزيد لتعرف متى بيصير مؤهل.</div>'):'<div class="ok">كل الشروط متحققة</div>';
+      $('#l_save').textContent=l?'حفظ':(w.length?'ما بتنصرف، الشروط مش متحققة':'صرف السلفة')};
     const byN=()=>{const n=Math.max(1,Math.min(cfg().maxMonths,Number($('#l_n').value)||1));$('#l_inst').value=instFor(Number($('#l_amt').value)||0,n)};
     $('#l_amt').addEventListener('input',byN);$('#l_n').addEventListener('input',byN);
     $('#l_inst').addEventListener('input',()=>{const a=Number($('#l_amt').value)||0,i=Number($('#l_inst').value)||0;if(i>0)$('#l_n').value=Math.ceil(a/i)});
     $('#lf').addEventListener('input',upd);$('#lf').addEventListener('change',upd);upd();
     $('#lf').onsubmit=async e=>{e.preventDefault();const a=Number($('#l_amt').value),i=Number($('#l_inst').value);if(!a||!i)return;
+      if(!l&&(checkLoan($('#l_m').value,a).length||!$('#l_ok').checked)){toast('الشروط مش متحققة، ما بتنصرف السلفة');return}
       if(Math.ceil(a/i)>cfg().maxMonths){toast(`أقصى مدة للسلفة ${cfg().maxMonths} شهر`);return}
       if($('#l_reason').value!=='emergency'&&memberCalc(S.members[$('#l_m').value]).actives.some(x=>x.id!==lid)){toast('عليه سلفة ما خلصت، إلا إذا كانت طارئة');return}
       const data={memberId:$('#l_m').value,amount:a,installment:i,months:Math.ceil(a/i),date:$('#l_date').value||today(),reason:$('#l_reason').value,approved:$('#l_ok').checked,note:$('#l_note').value.trim(),createdAt:l?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
@@ -1180,13 +1190,20 @@ document.addEventListener('click',async e=>{
 });
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#fab').onclick=()=>sheetPay(S.tab==='member'?S.mid:undefined);
+function vMore(v){
+  const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو بيقدر ياخذ سلفة، وكم سلفة بتطلع هلأ','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
+  const th=document.documentElement.dataset.theme||'';
+  v.innerHTML=`<div class="sechead"><h2>المزيد</h2></div>
+   <div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>
+   <div class="sec"><h3>المظهر</h3><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${th===k}">${t}</button>`).join('')}</div><div class="hint">تلقائي: بيمشي مع إعداد التلفون</div></div>`;
+}
 function sheetMore(){
-  const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مواعيد السلف','مين بيقدر يستلف هلأ، ومتى الباقي','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف عالدفعات والسلف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
+  const items=[['loans','السلف','كل السلف، الشغالة والمسددة','out'],['plan','مين بيقدر يستلف','متى كل عضو بيقدر ياخذ سلفة','cal'],['log','سجل التعديلات','كل إضافة وتعديل وحذف عالدفعات والسلف','hist'],['settings','الإعدادات','قواعد الصندوق، المزامنة، النسخ الاحتياطية','gear']];
   const th=document.documentElement.dataset.theme||'';
   openSheet('المزيد',`<div class="panel list menu">${items.map(([t,a,b,i])=>`<div class="row tap" data-act="tab" data-t="${t}"><span class="ic">${icon(i)}</span><div class="grow"><h3>${a}</h3><div class="meta">${b}</div></div></div>`).join('')}</div>
    <div style="display:grid;gap:8px"><h3>المظهر</h3><div class="seg">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([v,t])=>`<button type="button" data-act="theme" data-v="${v}" aria-pressed="${th===v}">${t}</button>`).join('')}</div><div class="hint">تلقائي: بيمشي مع إعداد التلفون</div></div>`)
 }
-$('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='more'){sheetMore();return}S.tab=b.dataset.t;render();window.scrollTo({top:0})});
+$('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeSheet();leaveMember();S.tab=b.dataset.t;render();window.scrollTo({top:0})});
 $('#ghChip').onclick=()=>{S.tab='settings';render();const el=$('#sync');el&&el.scrollIntoView({block:'start'});ghSync()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
